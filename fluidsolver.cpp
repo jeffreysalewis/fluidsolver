@@ -1,4 +1,5 @@
 #include "fluidsolver.h"
+#include "gridcell.h"
 
 #include <iostream>
 #include <fstream>
@@ -6,6 +7,8 @@
 #include <string>
 #include <vector>
 #include <sstream>
+#include <unordered_map> //hash table
+//#include<thread>
 using namespace std;
 
 const int width = 640;
@@ -17,6 +20,7 @@ int main()
 {
     double dt = 1.0 / 24;
     int numframes = 24;
+    unordered_map<int, GridCell> mactable;
     for (int i = 0; i < height; i++) {
         for (int j = 0; j < width; j++) {
             img[i][j][0] = back[0];
