@@ -4,6 +4,8 @@
 
 #ifndef GRIDCELL_H
 #define GRIDCELL_H
+using namespace std;
+#include <string>
 
 
 class GridCell {
@@ -12,5 +14,6 @@ private:
 	Vect u;
 public:
 	GridCell();
+	string print();
 };
 #endif

@@ -7,3 +7,7 @@ GridCell::GridCell() {
 	p = 0;
 	u = Vect();
 }
+
+string GridCell::print() {
+	return "this part works!";
+}

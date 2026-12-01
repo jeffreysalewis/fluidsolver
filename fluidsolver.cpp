@@ -1,5 +1,7 @@
 #include "fluidsolver.h"
 #include "gridcell.h"
+#include "punto.h"
+#include "vect.h"
 
 #include <iostream>
 #include <fstream>
@@ -16,11 +18,28 @@ const int height = 360;
 int img[height][width][3];
 int back[3] = { 23, 23, 23 };
 
+struct ThreeDInt
+{
+    int x, y, z;
+};
+
+bool operator==(const ThreeDInt& a, const ThreeDInt& b) {
+    return a.x == b.x && a.y == b.y && a.z == b.z;
+}
+
+struct ThreeDIntHash {
+    size_t operator()(const ThreeDInt& a) const {
+        return 541 * a.x + 79 * a.y + 31 * a.z;
+    }
+};
+
 int main()
 {
     double dt = 1.0 / 24;
     int numframes = 24;
-    unordered_map<int, GridCell> mactable;
+    unordered_map<ThreeDInt, GridCell, ThreeDIntHash> mactable;
+    //mactable[{1, 2, 3}] = GridCell();
+    std::cout << mactable.at({1,2,3}).print() << std::endl;
     for (int i = 0; i < height; i++) {
         for (int j = 0; j < width; j++) {
             img[i][j][0] = back[0];
@@ -42,7 +61,7 @@ int main()
         else {
             framenum = "" + to_string(f);
         }
-        string filename = "fluidsolve_11_10_26_" + framenum + ".ppm";
+        string filename = "fluidsolve_12_01_26_" + framenum + ".ppm";
         ofstream Render(filename);
         Render << "P3\n";
         Render << width << " " << height << "\n";
