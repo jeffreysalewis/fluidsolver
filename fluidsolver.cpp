@@ -1,5 +1,6 @@
 #include "fluidsolver.h"
 #include "gridcell.h"
+#include "particle.h"
 #include "punto.h"
 #include "vect.h"
 
@@ -37,8 +38,10 @@ int main()
 {
     double dt = 1.0 / 24;
     int numframes = 24;
+    double time = 0;
+    vector<Particle> particles = {};
     unordered_map<ThreeDInt, GridCell, ThreeDIntHash> mactable;
-    //mactable[{1, 2, 3}] = GridCell();
+    mactable[{1, 2, 3}] = GridCell();
     std::cout << mactable.at({1,2,3}).print() << std::endl;
     for (int i = 0; i < height; i++) {
         for (int j = 0; j < width; j++) {
@@ -48,6 +51,17 @@ int main()
         }
     }
     for (int f = 0; f < numframes; f++) {
+        time += dt;
+        for (int i = 0; i < height; i++) {
+            for (int j = 0; j < width; j++) {
+                img[i][j][0] = back[0];
+                img[i][j][1] = back[1];
+                img[i][j][2] = back[2];
+            }
+        }
+        for (auto p : particles) {
+            //put 3d pt to screenspace logic here
+        }
         string framenum;
         if (f < 10) {
             framenum = "000" + to_string(f);

@@ -12,6 +12,7 @@ class GridCell {
 private:
 	double p;
 	Vect u;
+	int identity;
 public:
 	GridCell();
 	string print();
