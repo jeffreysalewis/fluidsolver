@@ -41,15 +41,15 @@ int main()
     int numframes = 2;
     double time = 0;
     Punto pat = Punto();
-    Punto pfrom = Punto(0, 0, -1);
+    Punto pfrom = Punto(0, 0, 1);
     Vect vup = Vect(0, 1, 0);
     Vect e3 = pat.minus(pfrom).normalize();
     Vect e1 = e3.cross(vup).normalize();
     Vect e2 = e1.cross(e3).normalize();
     Matrix camtrans = Matrix({
-        {1, 0, 0, 1-pfrom.getx()},
-        {0, 1, 0, 1-pfrom.gety()},
-        {0, 0, 1, 1-pfrom.getz()},
+        {1, 0, 0, -1*pfrom.getx()},
+        {0, 1, 0, -1*pfrom.gety()},
+        {0, 0, 1, -1*pfrom.getz()},
         {0, 0, 0, 1}
         });
     Matrix camrot = Matrix({
@@ -81,7 +81,7 @@ int main()
     vector<Particle> particles = {};
     particles.push_back(Particle(0, 0, 0));
     particles.push_back(Particle(0, 0.2, 0));
-    particles.push_back(Particle(0.1, 0.2, 0.1));
+    particles.push_back(Particle(0.3, 0.1, -0.2));
     unordered_map<ThreeDInt, GridCell, ThreeDIntHash> mactable;
     mactable[{1, 2, 3}] = GridCell();
     std::cout << mactable.at({1,2,3}).print() << std::endl;
@@ -106,13 +106,13 @@ int main()
     /*std::cout << res.getmatrix()[0][0] << std::endl;
     std::cout << res.getmatrix()[1][0] << std::endl;
     std::cout << res.getmatrix()[2][0] << std::endl;*/
-    for (int i = 0; i < height; i++) {
+    /*for (int i = 0; i < height; i++) {
         for (int j = 0; j < width; j++) {
             img[i][j][0] = back[0];
             img[i][j][1] = back[1];
             img[i][j][2] = back[2];
         }
-    }
+    }*/
     for (int f = 0; f < numframes; f++) {
         time += dt;
         for (int i = 0; i < height; i++) {
@@ -122,22 +122,29 @@ int main()
                 img[i][j][2] = back[2];
             }
         }
-        for (auto &p : particles) {
+        for (auto& p : particles) {
             //put 3d pt to screenspace logic here
             Matrix ppt = p.getpunto().tohmatrix();
             Matrix xyzw = projmtx.multiply(ppt);
             //clip test goes here
-            Matrix xy = Matrix({
-                {xyzw.getmatrix()[0][0]/xyzw.getmatrix()[3][0]},
-                {xyzw.getmatrix()[1][0]/ xyzw.getmatrix()[3][0]},
-                {1}
-                });
-            Matrix pixel = screenspace.multiply(xy);
-            int px = (int)pixel.getmatrix()[0][0];
-            int py = (int)pixel.getmatrix()[1][0];
-            img[px][py][0] = p.getcolor().getx();
-            img[px][py][1] = p.getcolor().gety();
-            img[px][py][2] = p.getcolor().getz();
+            double thex = xyzw.getmatrix()[0][0];
+            double they = xyzw.getmatrix()[1][0];
+            double thez = xyzw.getmatrix()[2][0];
+            double thew = xyzw.getmatrix()[3][0];
+            if (thex > -1*thew && thex < thew && they > -1 * thew && they < thew && thez > -1 * thew && thez < thew) {
+                Matrix xy = Matrix({
+                    {thex / thew},
+                    {they / thew},
+                    {1}
+                    });
+                Matrix pixel = screenspace.multiply(xy);
+                int px = (int)pixel.getmatrix()[0][0];
+                int py = (int)pixel.getmatrix()[1][0];
+                img[py][px][0] = p.getcolor().getx();
+                img[py][px][1] = p.getcolor().gety();
+                img[py][px][2] = p.getcolor().getz();
+                //might want to add extra dimension here for distance testing
+            }
         }
         string framenum;
         if (f < 10) {
