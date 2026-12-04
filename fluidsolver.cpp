@@ -44,6 +44,22 @@ int main()
     unordered_map<ThreeDInt, GridCell, ThreeDIntHash> mactable;
     mactable[{1, 2, 3}] = GridCell();
     std::cout << mactable.at({1,2,3}).print() << std::endl;
+    vector<vector<double>> am = {
+        {1,2,3},
+        {4,5,6},
+        {7,8,9}
+    };
+    vector<vector<double>> bm = {
+        {1},
+        {2},
+        {3}
+    };
+    Matrix a = Matrix(am);
+    Matrix b = Matrix(bm);
+    Matrix res = a.multiply(b);
+    std::cout << res.getmatrix()[0][0] << std::endl;
+    std::cout << res.getmatrix()[1][0] << std::endl;
+    std::cout << res.getmatrix()[2][0] << std::endl;
     for (int i = 0; i < height; i++) {
         for (int j = 0; j < width; j++) {
             img[i][j][0] = back[0];
@@ -89,6 +105,6 @@ int main()
         }
         Render.close();
     }
-    cout << "\nthis is a fluid solver that i made!\n" << endl;
+    std::cout << "\nthis is a fluid solver that i made!\n" << endl;
     return 0;
 }

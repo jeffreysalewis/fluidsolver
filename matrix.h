@@ -8,12 +8,13 @@ using namespace std;
 
 class Matrix {
 private:
-	vector<vector<double>> m;
+	vector<vector<double>> mtx;
 public:
 	Matrix();
 	Matrix(vector<vector<double>> matrix);
 	int getlength();
 	int getheight();
+	vector<vector<double>> getmatrix();
 	Matrix multiply(Matrix otra);
 };
 #endif

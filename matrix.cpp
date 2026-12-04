@@ -2,21 +2,37 @@
 #include <cmath>
 
 Matrix::Matrix() {
-	m = {};
+	mtx = {};
 }
 
 Matrix::Matrix(vector<vector<double>> matrix) {
-	m = matrix;
+	mtx = matrix;
 }
 
 int Matrix::getlength() {
-	return m.size(); //double check this might need to swap
+	return mtx.size(); //double check this might need to swap
 }
 
 int Matrix::getheight() {
-	return m.at(0).size(); //double check this
+	return mtx[0].size(); //double check this
+}
+
+vector<vector<double>> Matrix::getmatrix() {
+	return mtx;
 }
 
 Matrix Matrix::multiply(Matrix otra) {
-	return Matrix();
+	int n = mtx.size();
+	int m = mtx[0].size();
+	vector<vector<double>> otramtx = otra.getmatrix();
+	int	q = otramtx[0].size();
+	vector<vector<double>> ans(n, vector<double>(q, 0));
+	for (int i = 0; i < n; i++) {
+		for (int j = 0; j < q; j++) {
+			for (int k = 0; k < m; k++) {
+				ans[i][j] += mtx[i][k] * otramtx[k][j];
+			}
+		}
+	}
+	return Matrix(ans);
 }
