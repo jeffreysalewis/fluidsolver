@@ -3,6 +3,7 @@
 #include "particle.h"
 #include "punto.h"
 #include "vect.h"
+#include "matrix.h"
 
 #include <iostream>
 #include <fstream>
