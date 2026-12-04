@@ -10,6 +10,23 @@ Matrix::Matrix(vector<vector<double>> matrix) {
 	mtx = matrix;
 }
 
+Matrix::Matrix(int size) {
+	//identity matrix
+	mtx = {};
+	for (int i = 0; i < size; i++) {
+		vector<double> temp = {};
+		for (int j = 0; j < size; j++) {
+			if (i == j) {
+				temp.push_back(1);
+			}
+			else {
+				temp.push_back(0);
+			}
+		}
+		mtx.push_back(temp);
+	}
+}
+
 int Matrix::getlength() {
 	return mtx.size(); //double check this might need to swap
 }

@@ -38,9 +38,50 @@ struct ThreeDIntHash {
 int main()
 {
     double dt = 1.0 / 24;
-    int numframes = 24;
+    int numframes = 2;
     double time = 0;
+    Punto pat = Punto();
+    Punto pfrom = Punto(0, 0, -1);
+    Vect vup = Vect(0, 1, 0);
+    Vect e3 = pat.minus(pfrom).normalize();
+    Vect e1 = e3.cross(vup).normalize();
+    Vect e2 = e1.cross(e3).normalize();
+    Matrix camtrans = Matrix({
+        {1, 0, 0, 1-pfrom.getx()},
+        {0, 1, 0, 1-pfrom.gety()},
+        {0, 0, 1, 1-pfrom.getz()},
+        {0, 0, 0, 1}
+        });
+    Matrix camrot = Matrix({
+        {e1.getx(), e1.gety(), e1.getz(), 0},
+        {e2.getx(), e2.gety(), e2.getz(), 0},
+        {e3.getx(), e3.gety(), e3.getz(), 0},
+        {0, 0, 0, 1}
+        });
+    //Matrix camrot = Matrix(4);
+    Matrix world2cam = camrot.multiply(camtrans);
+    double fov = 90;
+    double ar = width / ((double)height);
+    double zoomy = 1/tan(fov/2.0);
+    double zoomx = zoomy/ar;
+    double near = 0.1;
+    double far = 100;
+    Matrix clipmtx = Matrix({
+        {zoomx, 0, 0, 0},
+        {0, zoomy, 0, 0},
+        {0, 0, (far+near)/(far-near), (-2.0*near*far)/(far-near)},
+        {0, 0, 1.0, 0}
+        });
+    Matrix projmtx = clipmtx.multiply(world2cam);
+    Matrix screenspace = Matrix({
+        {width/2.0, 0 , width/2.0},
+        {0, height/-2.0, height/2.0}, 
+        {0, 0, 1}
+        });
     vector<Particle> particles = {};
+    particles.push_back(Particle(0, 0, 0));
+    particles.push_back(Particle(0, 0.2, 0));
+    particles.push_back(Particle(0.1, 0.2, 0.1));
     unordered_map<ThreeDInt, GridCell, ThreeDIntHash> mactable;
     mactable[{1, 2, 3}] = GridCell();
     std::cout << mactable.at({1,2,3}).print() << std::endl;
@@ -72,44 +113,58 @@ int main()
             img[i][j][2] = back[2];
         }
     }
-    //for (int f = 0; f < numframes; f++) {
-    //    time += dt;
-    //    for (int i = 0; i < height; i++) {
-    //        for (int j = 0; j < width; j++) {
-    //            img[i][j][0] = back[0];
-    //            img[i][j][1] = back[1];
-    //            img[i][j][2] = back[2];
-    //        }
-    //    }
-    //    for (auto &p : particles) {
-    //        //put 3d pt to screenspace logic here
-    //    }
-    //    string framenum;
-    //    if (f < 10) {
-    //        framenum = "000" + to_string(f);
-    //    }
-    //    else if (f < 100) {
-    //        framenum = "00" + to_string(f);
-    //    }
-    //    else if (f < 1000) {
-    //        framenum = "0" + to_string(f);
-    //    }
-    //    else {
-    //        framenum = "" + to_string(f);
-    //    }
-    //    string filename = "fluidsolve_12_01_26_" + framenum + ".ppm";
-    //    ofstream Render(filename);
-    //    Render << "P3\n";
-    //    Render << width << " " << height << "\n";
-    //    Render << "255\n";
-    //    for (int i = 0; i < height; i++) {
-    //        for (int j = 0; j < width; j++) {
-    //            Render << img[i][j][0] << " " << img[i][j][1] << " " << img[i][j][2] << "  ";
-    //        }
-    //        Render << "\n";
-    //    }
-    //    Render.close();
-    //}
+    for (int f = 0; f < numframes; f++) {
+        time += dt;
+        for (int i = 0; i < height; i++) {
+            for (int j = 0; j < width; j++) {
+                img[i][j][0] = back[0];
+                img[i][j][1] = back[1];
+                img[i][j][2] = back[2];
+            }
+        }
+        for (auto &p : particles) {
+            //put 3d pt to screenspace logic here
+            Matrix ppt = p.getpunto().tohmatrix();
+            Matrix xyzw = projmtx.multiply(ppt);
+            //clip test goes here
+            Matrix xy = Matrix({
+                {xyzw.getmatrix()[0][0]/xyzw.getmatrix()[3][0]},
+                {xyzw.getmatrix()[1][0]/ xyzw.getmatrix()[3][0]},
+                {1}
+                });
+            Matrix pixel = screenspace.multiply(xy);
+            int px = (int)pixel.getmatrix()[0][0];
+            int py = (int)pixel.getmatrix()[1][0];
+            img[px][py][0] = p.getcolor().getx();
+            img[px][py][1] = p.getcolor().gety();
+            img[px][py][2] = p.getcolor().getz();
+        }
+        string framenum;
+        if (f < 10) {
+            framenum = "000" + to_string(f);
+        }
+        else if (f < 100) {
+            framenum = "00" + to_string(f);
+        }
+        else if (f < 1000) {
+            framenum = "0" + to_string(f);
+        }
+        else {
+            framenum = "" + to_string(f);
+        }
+        string filename = "fluidsolve_12_04_26_" + framenum + ".ppm";
+        ofstream Render(filename);
+        Render << "P3\n";
+        Render << width << " " << height << "\n";
+        Render << "255\n";
+        for (int i = 0; i < height; i++) {
+            for (int j = 0; j < width; j++) {
+                Render << img[i][j][0] << " " << img[i][j][1] << " " << img[i][j][2] << "  ";
+            }
+            Render << "\n";
+        }
+        Render.close();
+    }
     std::cout << "\nthis is a fluid solver that i made!\n" << endl;
     return 0;
 }

@@ -12,6 +12,7 @@ private:
 public:
 	Matrix();
 	Matrix(vector<vector<double>> matrix);
+	Matrix(int size);
 	int getlength();
 	int getheight();
 	vector<vector<double>> getmatrix();
