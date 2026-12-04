@@ -11,5 +11,8 @@ private:
 	Punto p;
 public:
 	Particle();
+	Particle(double x, double y, double z);
+	Particle(Punto pt);
+	Punto getpunto();
 };
 #endif

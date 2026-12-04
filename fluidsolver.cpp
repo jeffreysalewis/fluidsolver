@@ -54,9 +54,10 @@ int main()
         {2},
         {3}
     };
+    Punto z = Punto(2, 2, 3);
     Matrix a = Matrix(am);
     Matrix b = Matrix(bm);
-    Matrix res = a.multiply(b);
+    Matrix res = a.multiply(z.tomatrix());
     std::cout << res.getmatrix()[0][0] << std::endl;
     std::cout << res.getmatrix()[1][0] << std::endl;
     std::cout << res.getmatrix()[2][0] << std::endl;
@@ -67,44 +68,44 @@ int main()
             img[i][j][2] = back[2];
         }
     }
-    for (int f = 0; f < numframes; f++) {
-        time += dt;
-        for (int i = 0; i < height; i++) {
-            for (int j = 0; j < width; j++) {
-                img[i][j][0] = back[0];
-                img[i][j][1] = back[1];
-                img[i][j][2] = back[2];
-            }
-        }
-        for (auto p : particles) {
-            //put 3d pt to screenspace logic here
-        }
-        string framenum;
-        if (f < 10) {
-            framenum = "000" + to_string(f);
-        }
-        else if (f < 100) {
-            framenum = "00" + to_string(f);
-        }
-        else if (f < 1000) {
-            framenum = "0" + to_string(f);
-        }
-        else {
-            framenum = "" + to_string(f);
-        }
-        string filename = "fluidsolve_12_01_26_" + framenum + ".ppm";
-        ofstream Render(filename);
-        Render << "P3\n";
-        Render << width << " " << height << "\n";
-        Render << "255\n";
-        for (int i = 0; i < height; i++) {
-            for (int j = 0; j < width; j++) {
-                Render << img[i][j][0] << " " << img[i][j][1] << " " << img[i][j][2] << "  ";
-            }
-            Render << "\n";
-        }
-        Render.close();
-    }
+    //for (int f = 0; f < numframes; f++) {
+    //    time += dt;
+    //    for (int i = 0; i < height; i++) {
+    //        for (int j = 0; j < width; j++) {
+    //            img[i][j][0] = back[0];
+    //            img[i][j][1] = back[1];
+    //            img[i][j][2] = back[2];
+    //        }
+    //    }
+    //    for (auto &p : particles) {
+    //        //put 3d pt to screenspace logic here
+    //    }
+    //    string framenum;
+    //    if (f < 10) {
+    //        framenum = "000" + to_string(f);
+    //    }
+    //    else if (f < 100) {
+    //        framenum = "00" + to_string(f);
+    //    }
+    //    else if (f < 1000) {
+    //        framenum = "0" + to_string(f);
+    //    }
+    //    else {
+    //        framenum = "" + to_string(f);
+    //    }
+    //    string filename = "fluidsolve_12_01_26_" + framenum + ".ppm";
+    //    ofstream Render(filename);
+    //    Render << "P3\n";
+    //    Render << width << " " << height << "\n";
+    //    Render << "255\n";
+    //    for (int i = 0; i < height; i++) {
+    //        for (int j = 0; j < width; j++) {
+    //            Render << img[i][j][0] << " " << img[i][j][1] << " " << img[i][j][2] << "  ";
+    //        }
+    //        Render << "\n";
+    //    }
+    //    Render.close();
+    //}
     std::cout << "\nthis is a fluid solver that i made!\n" << endl;
     return 0;
 }

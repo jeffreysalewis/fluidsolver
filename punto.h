@@ -1,5 +1,6 @@
 #pragma once
 #include "vect.h"
+#include "matrix.h"
 #ifndef PUNTO_H
 #define PUNTO_H
 using namespace std;
@@ -16,20 +17,8 @@ public:
 	double getz();
 	Punto add(Punto p);
 	Vect minus(Punto p);
-	/*bool operator==(const Punto& other);
-	bool operator<(const Punto& other);*/
+	Matrix tomatrix();
+	Matrix tohmatrix();
 };
-//template <>
-//struct std::hash<Punto>
-//{
-//	std::size_t operator()(const Punto& p) const
-//	{
-//		using std::size_t;
-//		using std::hash;
-//
-//		return ((hash<double>()(p.x)
-//			^ (hash<double>()(p.y) << 1)) >> 1)
-//			^ (hash<double>()(p.z) << 1);
-//	}
-//};
+
 #endif

@@ -34,37 +34,10 @@ Vect Punto::minus(Punto p) {
 	return Vect(x - p.getx(), y - p.gety(), z - p.getz());
 }
 
-//bool Punto::operator==(const Punto& other) {
-//	if (x != other.x) {
-//		return false;
-//	}
-//	if (y != other.y) {
-//		return false;
-//	}
-//	if (z != other.z) {
-//		return false;
-//	}
-//	return true;
-//}
-//
-//bool Punto::operator<(const Punto& other) {
-//	if (x < other.x) {
-//		return true;
-//	}
-//	else if (x > other.x) {
-//		return false;
-//	}
-//	if (y < other.y) {
-//		return true;
-//	}
-//	else if (y > other.y) {
-//		return false;
-//	}
-//	if (z < other.z) {
-//		return true;
-//	}
-//	else if (z > other.z) {
-//		return false;
-//	}
-//	return false;
-//}
+Matrix Punto::tomatrix() {
+	return Matrix({{x},{y},{z}});
+}
+
+Matrix Punto::tohmatrix() {
+	return Matrix({ {x},{y},{z},{1} });
+}

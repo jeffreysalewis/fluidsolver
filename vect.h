@@ -1,4 +1,7 @@
 #pragma once
+
+#include "matrix.h"
+
 #ifndef VECT_H
 #define VECT_H
 
@@ -22,5 +25,7 @@ public:
 	Vect multiply(Vect other);
 	Vect add(Vect other);
 	Vect sub(Vect other);
+	Matrix tomatrix();
+	Matrix tohmatrix();
 };
 #endif

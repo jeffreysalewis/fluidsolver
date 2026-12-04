@@ -90,3 +90,11 @@ Vect Vect::sub(Vect other) {
 	double newz = z - other.getz();
 	return Vect(newx, newy, newz);
 }
+
+Matrix Vect::tomatrix() {
+	return Matrix({ {x},{y},{z} });
+}
+
+Matrix Vect::tohmatrix() {
+	return Matrix({ {x},{y},{z},{1} });
+}
