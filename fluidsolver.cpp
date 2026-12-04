@@ -58,9 +58,13 @@ int main()
     Matrix a = Matrix(am);
     Matrix b = Matrix(bm);
     Matrix res = a.multiply(z.tomatrix());
-    std::cout << res.getmatrix()[0][0] << std::endl;
+    /*a.print();
+    b.print();
+    z.tomatrix().print();*/
+    res.print();
+    /*std::cout << res.getmatrix()[0][0] << std::endl;
     std::cout << res.getmatrix()[1][0] << std::endl;
-    std::cout << res.getmatrix()[2][0] << std::endl;
+    std::cout << res.getmatrix()[2][0] << std::endl;*/
     for (int i = 0; i < height; i++) {
         for (int j = 0; j < width; j++) {
             img[i][j][0] = back[0];

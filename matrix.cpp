@@ -1,5 +1,6 @@
 #include "matrix.h"
 #include <cmath>
+#include <iostream>
 
 Matrix::Matrix() {
 	mtx = {};
@@ -35,4 +36,14 @@ Matrix Matrix::multiply(Matrix otra) {
 		}
 	}
 	return Matrix(ans);
+}
+
+void Matrix::print() {
+	for (int i = 0; i < mtx.size(); i++) {
+		for (int j = 0; j < mtx[0].size(); j++) {
+			std::cout << mtx[i][j] << " ";
+		}
+		std::cout << std::endl;
+	}
+	std::cout << std::endl;
 }

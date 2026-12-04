@@ -16,5 +16,6 @@ public:
 	int getheight();
 	vector<vector<double>> getmatrix();
 	Matrix multiply(Matrix otra);
+	void print();
 };
 #endif
