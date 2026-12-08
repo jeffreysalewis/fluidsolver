@@ -27,5 +27,6 @@ public:
 	Vect sub(Vect other);
 	Matrix tomatrix();
 	Matrix tohmatrix();
+	double* toarr();
 };
 #endif

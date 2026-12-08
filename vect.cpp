@@ -98,3 +98,8 @@ Matrix Vect::tomatrix() {
 Matrix Vect::tohmatrix() {
 	return Matrix({ {x},{y},{z},{1} });
 }
+
+double* Vect::toarr() {
+	double a[3] = { x, y, z };
+	return a;
+}

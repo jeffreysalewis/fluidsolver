@@ -16,6 +16,8 @@ private:
 	int layer;
 public:
 	GridCell();
+	void setu(Vect v);
+	Vect getu();
 	void setidentity(int i);
 	int getidentity();
 	void setlayer(int l);

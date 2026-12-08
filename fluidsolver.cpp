@@ -22,7 +22,8 @@ int back[3] = { 23, 23, 23 };
 double kcfl = 1 / 24.0;
 int simbox[3] = {1000, 1000, 20};
 double dt = 1.0 / 24;
-double h = 1.0; //cell width
+int h = 1;
+//double h = 1.0; //cell width
 
 //struct ThreeDInt
 //{
@@ -163,7 +164,7 @@ int main()
         else {
             framenum = "" + to_string(f);
         }
-        string filename = "fluidsolve_12_07_26_" + framenum + ".ppm";
+        string filename = "fluidsolve_12_08_26_" + framenum + ".ppm";
         ofstream Render(filename);
         Render << "P3\n";
         Render << width << " " << height << "\n";
@@ -250,27 +251,50 @@ void dynamicgridupdate(unordered_map<ThreeDInt, GridCell, ThreeDIntHash>& mactab
     }
 }
 
-Punto traceparticle(double x, double y, double z, double t) {
-    Vect v = getvelocity(x, y, z);
-    v = getvelocity(x + 0.5 * t * v.getx(), y + 0.5 * t * v.gety(), z + 0.5 * t * v.getz());
+Punto traceparticle(double x, double y, double z, double t, unordered_map<ThreeDInt, GridCell, ThreeDIntHash>& mactable) {
+    Vect v = getvelocity(x, y, z, mactable);
+    v = getvelocity(x + 0.5 * t * v.getx(), y + 0.5 * t * v.gety(), z + 0.5 * t * v.getz(), mactable);
     Vect delta = v.multiply(t);
     return Punto(x + delta.getx(), y + delta.gety(), z + delta.getz());
 }
 
-Vect getvelocity(double x, double y, double z) {
+Vect getvelocity(double x, double y, double z, unordered_map<ThreeDInt, GridCell, ThreeDIntHash>& mactable) {
     //would divide xyz by h but since h is 1 leaving this out
-    double vx = getinterpolatedval(x, y-0.5, z-0.5, 0);
-    double vy = getinterpolatedval(x-0.5, y, z-0.5, 1);
-    double vz = getinterpolatedval(x-0.5, y-0.5, z, 2);
+    double vx = getinterpolatedval(x/h, y/h-0.5, z/h-0.5, 0, mactable);
+    double vy = getinterpolatedval(x/h-0.5, y/h, z/h-0.5, 1, mactable);
+    double vz = getinterpolatedval(x/h-0.5, y/h-0.5, z/h, 2, mactable);
     Vect v = Vect(vx, vy, vz);
     return v;
 }
 
-double getinterpolatedval(double x, double y, double z, int index) {
+double getinterpolatedval(double x, double y, double z, int index, unordered_map<ThreeDInt, GridCell, ThreeDIntHash>& mactable) {
     int i = (int)x;
     int j = (int)y;
     int k = (int)z;
-    //might need to pass in mac grid
-    double ival;
-    return 0;
+    double ival = 0;
+    if (mactable.find({ i, j, k }) != mactable.end()) {
+        ival += (i + 1 - x) * (j + 1 - y) * (k + 1 - z) * mactable[{i, j, k}].getu().toarr()[index];
+    }
+    if (mactable.find({ i + 1, j, k }) != mactable.end()) {
+        ival += (x - i) * (j + 1 - y) * (k + 1 - z) * mactable[{i + 1, j, k}].getu().toarr()[index];
+    }
+    if (mactable.find({ i, j + 1, k }) != mactable.end()) {
+        ival += (i + 1 - x) * (y - j) * (k + 1 - z) * mactable[{i, j + 1, k}].getu().toarr()[index];
+    }
+    if (mactable.find({ i + 1, j + 1, k }) != mactable.end()) {
+        ival += (x - i) * (y - j) * (k + 1 - z) * mactable[{i + 1, j + 1, k}].getu().toarr()[index];
+    }
+    if (mactable.find({ i, j, k + 1 }) != mactable.end()) {
+        ival += (i + 1 - x) * (j + 1 - y) * (z - k) * mactable[{i, j, k + 1}].getu().toarr()[index];
+    }
+    if (mactable.find({ i + 1, j, k + 1 }) != mactable.end()) {
+        ival += (x - i) * (j + 1 - y) * (z - k) * mactable[{i + 1, j, k + 1}].getu().toarr()[index];
+    }
+    if (mactable.find({ i, j + 1, k + 1 }) != mactable.end()) {
+        ival += (i + 1 - x) * (y - j) * (z - k) * mactable[{i, j + 1, k + 1}].getu().toarr()[index];
+    }
+    if (mactable.find({ i + 1, j + 1, k + 1 }) != mactable.end()) {
+        ival += (x - i) * (y - j) * (z - k) * mactable[{i + 1, j + 1, k + 1}].getu().toarr()[index];
+    }
+    return ival;
 }

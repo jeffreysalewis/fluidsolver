@@ -10,6 +10,14 @@ GridCell::GridCell() {
 	layer = 0;
 }
 
+void GridCell::setu(Vect v) {
+	u = v;
+}
+
+Vect GridCell::getu() {
+	return u;
+}
+
 void GridCell::setidentity(int i) {
 	identity = i;
 }
