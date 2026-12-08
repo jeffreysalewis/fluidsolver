@@ -16,6 +16,7 @@ public:
 	double gety();
 	double getz();
 	Punto add(Punto p);
+	Punto add(Vect v);
 	Vect minus(Punto p);
 	Matrix tomatrix();
 	Matrix tohmatrix();

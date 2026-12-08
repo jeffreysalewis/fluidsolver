@@ -42,7 +42,7 @@ int h = 1;
 
 int main()
 {
-    int numframes = 2;
+    int numframes = 10;
     double time = 0;
     Punto pat = Punto();
     Punto pfrom = Punto(0, 0, 1);
@@ -127,7 +127,7 @@ int main()
                 img[i][j][2] = back[2];
             }
         }
-        fluiddynamicsalgo(mactable, particles);
+        fluiddynamicsalgo(mactable, particles, time);
         for (auto& p : particles) {
             //put 3d pt to screenspace logic here
             Matrix ppt = p.getpunto().tohmatrix();
@@ -182,13 +182,14 @@ int main()
     return 0;
 }
 
-void fluiddynamicsalgo(unordered_map<ThreeDInt, GridCell, ThreeDIntHash>& mactable, vector<Particle>& particles) {
+void fluiddynamicsalgo(unordered_map<ThreeDInt, GridCell, ThreeDIntHash>& mactable, vector<Particle>& particles, double time) {
     //calc timestep (might be ok just setting this?)
     dynamicgridupdate(mactable, particles);
     //advace velocity field
     //apply convection w/ backwards particle trace
     //traceparticle();
     //apply external forces
+    applyexternalforces(mactable, time);
     //apply viscosity
     //calculate pressure to satisfy delta dot u = 0
     //apply pressure
@@ -244,7 +245,13 @@ void fluiddynamicsalgo(unordered_map<ThreeDInt, GridCell, ThreeDIntHash>& mactab
             }
         }
     }
-    //move particles
+    //move particles runge kutta 2
+    for (auto& p : particles) {
+        Vect u = mactable[{(int)p.getpunto().getx(), (int)p.getpunto().gety(), (int)p.getpunto().getz()}].getu();
+        Punto halfeuler = p.getpunto().add(u.multiply(dt/2.0));
+        Vect newu = mactable[{(int)halfeuler.getx(), (int)halfeuler.gety(), (int)halfeuler.getz()}].getu();
+        p.move(newu, dt);
+    }
 }
 
 void dynamicgridupdate(unordered_map<ThreeDInt, GridCell, ThreeDIntHash>& mactable, vector<Particle>& particles) {
@@ -362,6 +369,13 @@ double getinterpolatedval(double x, double y, double z, int index, unordered_map
     return ival;
 }
 
+void applyexternalforces(unordered_map<ThreeDInt, GridCell, ThreeDIntHash>& mactable, double time) {
+    Vect gravity = Vect(0, -9.8 * dt, 0);
+    for (auto& grid : mactable) {
+        grid.second.setu(grid.second.getu().add(gravity));
+    }
+}
+
 void extrapolatefluidvelocities(unordered_map<ThreeDInt, GridCell, ThreeDIntHash>& mactable) {
     for (auto& grid : mactable) {
         //set layer to 0 for fluid and -1 for non fluid
@@ -375,7 +389,37 @@ void extrapolatefluidvelocities(unordered_map<ThreeDInt, GridCell, ThreeDIntHash
     for (int i = 1; i < max(2.0, kcfl); i++) {
         for (auto& grid : mactable) {
             if (grid.second.getlayer() == -1) {
-                
+                if (mactable.find({ grid.first.x + 1, grid.first.y, grid.first.z }) != mactable.end()) {
+                    if (mactable[{grid.first.x + 1, grid.first.y, grid.first.z}].getlayer() == i - 1) {
+                        
+                    }
+                }
+                if (mactable.find({ grid.first.x, grid.first.y + 1, grid.first.z }) != mactable.end()) {
+                    if (mactable[{grid.first.x, grid.first.y + 1, grid.first.z}].getlayer() == i - 1) {
+                        
+                    }
+                }
+                if (mactable.find({ grid.first.x, grid.first.y, grid.first.z + 1 }) != mactable.end()) {
+                    if (mactable[{grid.first.x, grid.first.y, grid.first.z + 1}].getlayer() == i - 1) {
+                        
+                    }
+                }
+                if (mactable.find({ grid.first.x - 1, grid.first.y, grid.first.z }) != mactable.end()) {
+                    if (mactable[{grid.first.x - 1, grid.first.y, grid.first.z}].getlayer() == i - 1) {
+                        
+                    }
+                }
+                if (mactable.find({ grid.first.x, grid.first.y - 1, grid.first.z }) != mactable.end()) {
+                    if (mactable[{grid.first.x, grid.first.y - 1, grid.first.z}].getlayer() == i - 1) {
+                        
+                    }
+                }
+                if (mactable.find({ grid.first.x, grid.first.y, grid.first.z - 1 }) != mactable.end()) {
+                    if (mactable[{grid.first.x, grid.first.y, grid.first.z - 1}].getlayer() == i - 1) {
+                        
+                    }
+                }
+                grid.second.setlayer(i);
             }
         }
     }

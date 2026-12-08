@@ -30,6 +30,10 @@ Punto Punto::add(Punto p) {
 	return Punto(x + p.getx(), y + p.gety(), z + p.getz());
 }
 
+Punto Punto::add(Vect v) {
+	return Punto(x + v.getx(), y + v.gety(), z + v.getz());
+}
+
 Vect Punto::minus(Punto p) {
 	return Vect(x - p.getx(), y - p.gety(), z - p.getz());
 }

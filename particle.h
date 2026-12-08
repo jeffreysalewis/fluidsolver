@@ -14,7 +14,9 @@ public:
 	Particle();
 	Particle(double x, double y, double z);
 	Particle(Punto pt);
+	void setpunto(Punto pt);
 	Punto getpunto();
 	Vect getcolor();
+	void move(Vect v, double dt);
 };
 #endif

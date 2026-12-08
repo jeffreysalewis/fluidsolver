@@ -18,10 +18,18 @@ Particle::Particle(Punto pt) {
 	cd = Vect(0, 255, 255);
 }
 
+void Particle::setpunto(Punto pt) {
+	p = pt;
+}
+
 Punto Particle::getpunto() {
 	return p;
 }
 
 Vect Particle::getcolor() {
 	return cd;
+}
+
+void Particle::move(Vect v, double dt) {
+	p = p.add(v.multiply(dt));
 }
