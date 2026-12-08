@@ -19,5 +19,7 @@ struct ThreeDIntHash {
 };
 
 void fluiddynamicsalgo(unordered_map<ThreeDInt, GridCell, ThreeDIntHash>& mactable, vector<Particle>& particles);
-
 void dynamicgridupdate(unordered_map<ThreeDInt, GridCell, ThreeDIntHash>& mactable, vector<Particle>& particles);
+Punto traceparticle(double x, double y, double z, double t);
+Vect getvelocity(double x, double y, double z);
+double getinterpolatedval(double x, double y, double z, int index);

@@ -21,6 +21,8 @@ int img[height][width][3];
 int back[3] = { 23, 23, 23 };
 double kcfl = 1 / 24.0;
 int simbox[3] = {1000, 1000, 20};
+double dt = 1.0 / 24;
+double h = 1.0; //cell width
 
 //struct ThreeDInt
 //{
@@ -39,7 +41,6 @@ int simbox[3] = {1000, 1000, 20};
 
 int main()
 {
-    double dt = 1.0 / 24;
     int numframes = 2;
     double time = 0;
     Punto pat = Punto();
@@ -182,6 +183,9 @@ int main()
 void fluiddynamicsalgo(unordered_map<ThreeDInt, GridCell, ThreeDIntHash>& mactable, vector<Particle>& particles) {
     //calc timestep (might be ok just setting this?)
     dynamicgridupdate(mactable, particles);
+    //advace velocity field
+    
+    //move particles
 }
 
 void dynamicgridupdate(unordered_map<ThreeDInt, GridCell, ThreeDIntHash>& mactable, vector<Particle>& particles) {
@@ -244,4 +248,29 @@ void dynamicgridupdate(unordered_map<ThreeDInt, GridCell, ThreeDIntHash>& mactab
             mactable.erase(grid.first);
         }
     }
+}
+
+Punto traceparticle(double x, double y, double z, double t) {
+    Vect v = getvelocity(x, y, z);
+    v = getvelocity(x + 0.5 * t * v.getx(), y + 0.5 * t * v.gety(), z + 0.5 * t * v.getz());
+    Vect delta = v.multiply(t);
+    return Punto(x + delta.getx(), y + delta.gety(), z + delta.getz());
+}
+
+Vect getvelocity(double x, double y, double z) {
+    //would divide xyz by h but since h is 1 leaving this out
+    double vx = getinterpolatedval(x, y-0.5, z-0.5, 0);
+    double vy = getinterpolatedval(x-0.5, y, z-0.5, 1);
+    double vz = getinterpolatedval(x-0.5, y-0.5, z, 2);
+    Vect v = Vect(vx, vy, vz);
+    return v;
+}
+
+double getinterpolatedval(double x, double y, double z, int index) {
+    int i = (int)x;
+    int j = (int)y;
+    int k = (int)z;
+    //might need to pass in mac grid
+    double ival;
+    return 0;
 }
