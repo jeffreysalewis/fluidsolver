@@ -1,1 +1,23 @@
 #pragma once
+#include "particle.h"
+#include "gridcell.h"
+#include <unordered_map>
+
+struct ThreeDInt
+{
+    int x, y, z;
+};
+
+bool operator==(const ThreeDInt& a, const ThreeDInt& b) {
+    return a.x == b.x && a.y == b.y && a.z == b.z;
+}
+
+struct ThreeDIntHash {
+    size_t operator()(const ThreeDInt& a) const {
+        return 541 * a.x + 79 * a.y + 31 * a.z;
+    }
+};
+
+void fluiddynamicsalgo(unordered_map<ThreeDInt, GridCell, ThreeDIntHash>& mactable, vector<Particle>& particles);
+
+void dynamicgridupdate(unordered_map<ThreeDInt, GridCell, ThreeDIntHash>& mactable, vector<Particle>& particles);

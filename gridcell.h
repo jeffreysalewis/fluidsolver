@@ -13,8 +13,13 @@ private:
 	double p;
 	Vect u;
 	int identity;
+	int layer;
 public:
 	GridCell();
+	void setidentity(int i);
+	int getidentity();
+	void setlayer(int l);
+	int getlayer();
 	string print();
 };
 #endif

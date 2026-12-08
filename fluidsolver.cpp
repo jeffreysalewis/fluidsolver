@@ -19,21 +19,23 @@ const int width = 640;
 const int height = 360;
 int img[height][width][3];
 int back[3] = { 23, 23, 23 };
+double kcfl = 1 / 24.0;
+int simbox[3] = {1000, 1000, 20};
 
-struct ThreeDInt
-{
-    int x, y, z;
-};
-
-bool operator==(const ThreeDInt& a, const ThreeDInt& b) {
-    return a.x == b.x && a.y == b.y && a.z == b.z;
-}
-
-struct ThreeDIntHash {
-    size_t operator()(const ThreeDInt& a) const {
-        return 541 * a.x + 79 * a.y + 31 * a.z;
-    }
-};
+//struct ThreeDInt
+//{
+//    int x, y, z;
+//};
+//
+//bool operator==(const ThreeDInt& a, const ThreeDInt& b) {
+//    return a.x == b.x && a.y == b.y && a.z == b.z;
+//}
+//
+//struct ThreeDIntHash {
+//    size_t operator()(const ThreeDInt& a) const {
+//        return 541 * a.x + 79 * a.y + 31 * a.z;
+//    }
+//};
 
 int main()
 {
@@ -78,6 +80,7 @@ int main()
         {0, height/-2.0, height/2.0}, 
         {0, 0, 1}
         });
+
     vector<Particle> particles = {};
     particles.push_back(Particle(0, 0, 0));
     particles.push_back(Particle(0, 0.2, 0));
@@ -140,9 +143,9 @@ int main()
                 Matrix pixel = screenspace.multiply(xy);
                 int px = (int)pixel.getmatrix()[0][0];
                 int py = (int)pixel.getmatrix()[1][0];
-                img[py][px][0] = p.getcolor().getx();
-                img[py][px][1] = p.getcolor().gety();
-                img[py][px][2] = p.getcolor().getz();
+                img[py][px][0] = (int)p.getcolor().getx();
+                img[py][px][1] = (int)p.getcolor().gety();
+                img[py][px][2] = (int)p.getcolor().getz();
                 //might want to add extra dimension here for distance testing
             }
         }
@@ -159,7 +162,7 @@ int main()
         else {
             framenum = "" + to_string(f);
         }
-        string filename = "fluidsolve_12_04_26_" + framenum + ".ppm";
+        string filename = "fluidsolve_12_07_26_" + framenum + ".ppm";
         ofstream Render(filename);
         Render << "P3\n";
         Render << width << " " << height << "\n";
@@ -174,4 +177,71 @@ int main()
     }
     std::cout << "\nthis is a fluid solver that i made!\n" << endl;
     return 0;
+}
+
+void fluiddynamicsalgo(unordered_map<ThreeDInt, GridCell, ThreeDIntHash>& mactable, vector<Particle>& particles) {
+    //calc timestep (might be ok just setting this?)
+    dynamicgridupdate(mactable, particles);
+}
+
+void dynamicgridupdate(unordered_map<ThreeDInt, GridCell, ThreeDIntHash>& mactable, vector<Particle>& particles) {
+    for (auto& grid : mactable) {
+        //set layer field of all cells to -1
+        grid.second.setlayer(-1);
+    }
+    //update cells that have fluid
+    for (int i = 0; i < particles.size(); i++) {
+        Punto location = particles[i].getpunto();
+        const ThreeDInt l = { (int)location.getx(), (int)location.gety(), (int)location.getz() };
+        auto found = mactable.find(l);
+        //if cell don't exist where particle is
+        if (found == mactable.end()) {
+            mactable[l] = GridCell();
+            mactable[l].setidentity(1); //set identity to fluid
+            mactable[l].setlayer(0);
+        }
+        else if (true) {
+            mactable[l].setidentity(1); //set identity to fluid
+            mactable[l].setlayer(0);
+        }
+    }
+    //create buffer zone around fluid
+    for (int i = 1; i < max(2.0, kcfl); i++) {
+        //for each fluid or air cell, such that its layer == i - 1
+        for (auto& grid : mactable) {
+            if (grid.second.getlayer() == i - 1) {
+                ThreeDInt neighbor[6] = { {grid.first.x + 1, grid.first.y, grid.first.z}, {grid.first.x - 1, grid.first.y, grid.first.z}, {grid.first.x, grid.first.y + 1, grid.first.z}, {grid.first.x, grid.first.y - 1, grid.first.z}, {grid.first.x, grid.first.y, grid.first.z + 1}, {grid.first.x, grid.first.y, grid.first.z - 1} };
+                for (int j = 0; j < 6; j++) {
+                    //if neighbor exists in mactable
+                    if (mactable.find(neighbor[j]) != mactable.end()) {
+                        //if neighbor's layer is -1 and neighbor is not solid
+                        if (mactable[neighbor[j]].getlayer() == -1 && mactable[neighbor[j]].getidentity() < 2) {
+                            //set cell to air
+                            mactable[neighbor[j]].setidentity(0);
+                            mactable[neighbor[j]].setlayer(i);
+                        }
+                    }
+                    else {
+                        mactable[neighbor[j]] = GridCell();
+                        mactable[neighbor[j]].setlayer(i);
+                        //if neighbor is in sim bounds
+                        if (abs(neighbor[j].x) < simbox[0] && neighbor[j].y > (-1 * simbox[1]) && abs(neighbor[j].z) < simbox[2]) {
+                            //set air
+                            mactable[neighbor[j]].setidentity(0);
+                        }
+                        else {
+                            //set solid
+                            mactable[neighbor[j]].setidentity(2);
+                        }
+                    }
+                }
+            }
+        }
+    }
+    for (auto& grid : mactable) {
+        //delete all cells with layer -1
+        if (grid.second.getlayer() == -1) {
+            mactable.erase(grid.first);
+        }
+    }
 }
