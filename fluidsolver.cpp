@@ -127,6 +127,7 @@ int main()
                 img[i][j][2] = back[2];
             }
         }
+        fluiddynamicsalgo(mactable, particles);
         for (auto& p : particles) {
             //put 3d pt to screenspace logic here
             Matrix ppt = p.getpunto().tohmatrix();
@@ -185,7 +186,8 @@ void fluiddynamicsalgo(unordered_map<ThreeDInt, GridCell, ThreeDIntHash>& mactab
     //calc timestep (might be ok just setting this?)
     dynamicgridupdate(mactable, particles);
     //advace velocity field
-    
+    //apply convection w/ backwards particle trace
+    //traceparticle();
     //move particles
 }
 
@@ -243,11 +245,16 @@ void dynamicgridupdate(unordered_map<ThreeDInt, GridCell, ThreeDIntHash>& mactab
             }
         }
     }
+    vector<ThreeDInt> trash;
     for (auto& grid : mactable) {
         //delete all cells with layer -1
         if (grid.second.getlayer() == -1) {
-            mactable.erase(grid.first);
+            trash.push_back(grid.first);
+            //mactable.erase(grid.first);
         }
+    }
+    for (int i = 0; i < trash.size(); i++) {
+        mactable.erase(trash[i]);
     }
 }
 
