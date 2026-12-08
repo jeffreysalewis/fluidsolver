@@ -23,3 +23,4 @@ void dynamicgridupdate(unordered_map<ThreeDInt, GridCell, ThreeDIntHash>& mactab
 Punto traceparticle(double x, double y, double z, double t, unordered_map<ThreeDInt, GridCell, ThreeDIntHash>& mactable);
 Vect getvelocity(double x, double y, double z, unordered_map<ThreeDInt, GridCell, ThreeDIntHash>& mactable);
 double getinterpolatedval(double x, double y, double z, int index, unordered_map<ThreeDInt, GridCell, ThreeDIntHash>& mactable);
+void extrapolatefluidvelocities(unordered_map<ThreeDInt, GridCell, ThreeDIntHash>& mactable);

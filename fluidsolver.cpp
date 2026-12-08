@@ -188,6 +188,62 @@ void fluiddynamicsalgo(unordered_map<ThreeDInt, GridCell, ThreeDIntHash>& mactab
     //advace velocity field
     //apply convection w/ backwards particle trace
     //traceparticle();
+    //apply external forces
+    //apply viscosity
+    //calculate pressure to satisfy delta dot u = 0
+    //apply pressure
+    //extrapolate fluid velocities into buffer zone
+    extrapolatefluidvelocities(mactable);
+    //set solid cell velocities to 0 (note: also need to make sure neighbors also have the connecting v's zeroed out
+    for (auto& grid : mactable) {
+        if (grid.second.getidentity() == 2) {
+            grid.second.setu(Vect());
+        }
+        else {
+            if (mactable.find({ grid.first.x + 1, grid.first.y, grid.first.z }) != mactable.end()) {
+                if (mactable[{grid.first.x + 1, grid.first.y, grid.first.z}].getidentity() == 2) {
+                    if (mactable[{grid.first.x + 1, grid.first.y, grid.first.z}].getu().getx() > 0) {
+                        mactable[{grid.first.x + 1, grid.first.y, grid.first.z}].setu(Vect(0, mactable[{grid.first.x + 1, grid.first.y, grid.first.z}].getu().gety(), mactable[{grid.first.x + 1, grid.first.y, grid.first.z}].getu().getz()));
+                    }
+                }
+            }
+            if (mactable.find({ grid.first.x, grid.first.y + 1, grid.first.z }) != mactable.end()) {
+                if (mactable[{grid.first.x, grid.first.y + 1, grid.first.z}].getidentity() == 2) {
+                    if (mactable[{grid.first.x, grid.first.y + 1, grid.first.z}].getu().getx() > 0) {
+                        mactable[{grid.first.x, grid.first.y + 1, grid.first.z}].setu(Vect(mactable[{grid.first.x, grid.first.y + 1, grid.first.z}].getu().getx(), 0, mactable[{grid.first.x, grid.first.y + 1, grid.first.z}].getu().getz()));
+                    }
+                }
+            }
+            if (mactable.find({ grid.first.x, grid.first.y, grid.first.z + 1 }) != mactable.end()) {
+                if (mactable[{grid.first.x, grid.first.y, grid.first.z + 1}].getidentity() == 2) {
+                    if (mactable[{grid.first.x, grid.first.y, grid.first.z + 1}].getu().getx() > 0) {
+                        mactable[{grid.first.x, grid.first.y, grid.first.z + 1}].setu(Vect(mactable[{grid.first.x, grid.first.y, grid.first.z + 1}].getu().getx(), mactable[{grid.first.x, grid.first.y, grid.first.z + 1}].getu().gety(), 0));
+                    }
+                }
+            }
+            if (mactable.find({ grid.first.x - 1, grid.first.y, grid.first.z }) != mactable.end()) {
+                if (mactable[{grid.first.x - 1, grid.first.y, grid.first.z}].getidentity() == 2) {
+                    if (mactable[{grid.first.x - 1, grid.first.y, grid.first.z}].getu().getx() < 0) {
+                        mactable[{grid.first.x - 1, grid.first.y, grid.first.z}].setu(Vect(0, mactable[{grid.first.x - 1, grid.first.y, grid.first.z}].getu().gety(), mactable[{grid.first.x - 1, grid.first.y, grid.first.z}].getu().getz()));
+                    }
+                }
+            }
+            if (mactable.find({ grid.first.x, grid.first.y - 1, grid.first.z }) != mactable.end()) {
+                if (mactable[{grid.first.x, grid.first.y - 1, grid.first.z}].getidentity() == 2) {
+                    if (mactable[{grid.first.x, grid.first.y - 1, grid.first.z}].getu().getx() < 0) {
+                        mactable[{grid.first.x, grid.first.y - 1, grid.first.z}].setu(Vect(mactable[{grid.first.x, grid.first.y - 1, grid.first.z}].getu().getx(), 0, mactable[{grid.first.x, grid.first.y - 1, grid.first.z}].getu().getz()));
+                    }
+                }
+            }
+            if (mactable.find({ grid.first.x, grid.first.y, grid.first.z - 1 }) != mactable.end()) {
+                if (mactable[{grid.first.x, grid.first.y, grid.first.z - 1}].getidentity() == 2) {
+                    if (mactable[{grid.first.x, grid.first.y, grid.first.z - 1}].getu().getx() < 0) {
+                        mactable[{grid.first.x, grid.first.y, grid.first.z - 1}].setu(Vect(mactable[{grid.first.x, grid.first.y, grid.first.z - 1}].getu().getx(), mactable[{grid.first.x, grid.first.y, grid.first.z - 1}].getu().gety(), 0));
+                    }
+                }
+            }
+        }
+    }
     //move particles
 }
 
@@ -304,4 +360,23 @@ double getinterpolatedval(double x, double y, double z, int index, unordered_map
         ival += (x - i) * (y - j) * (z - k) * mactable[{i + 1, j + 1, k + 1}].getu().toarr()[index];
     }
     return ival;
+}
+
+void extrapolatefluidvelocities(unordered_map<ThreeDInt, GridCell, ThreeDIntHash>& mactable) {
+    for (auto& grid : mactable) {
+        //set layer to 0 for fluid and -1 for non fluid
+        if (grid.second.getidentity() == 1) {
+            grid.second.setlayer(0);
+        }
+        else {
+            grid.second.setlayer(-1);
+        }
+    }
+    for (int i = 1; i < max(2.0, kcfl); i++) {
+        for (auto& grid : mactable) {
+            if (grid.second.getlayer() == -1) {
+                
+            }
+        }
+    }
 }
