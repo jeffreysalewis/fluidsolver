@@ -389,7 +389,7 @@ void applyexternalforces(unordered_map<ThreeDInt, GridCell, ThreeDIntHash>& mact
 }
 
 void applyviscosity() {
-
+    double viscosity = 0;
 }
 
 void calcpressure() {
@@ -413,36 +413,67 @@ void extrapolatefluidvelocities(unordered_map<ThreeDInt, GridCell, ThreeDIntHash
     for (int i = 1; i < max(2.0, kcfl); i++) {
         for (auto& grid : mactable) {
             if (grid.second.getlayer() == -1) {
+                int numx = 0;
+                int numy = 0;
+                int numz = 0;
+                double avgx = 0;
+                double avgy = 0;
+                double avgz = 0;
                 if (mactable.find({ grid.first.x + 1, grid.first.y, grid.first.z }) != mactable.end()) {
-                    if (mactable[{grid.first.x + 1, grid.first.y, grid.first.z}].getlayer() == i - 1) {
-                        
+                    if (mactable[{grid.first.x + 1, grid.first.y, grid.first.z}].getlayer() == i - 1 && mactable[{grid.first.x + 1, grid.first.y, grid.first.z}].getidentity() != 1) {
+                        avgx += mactable[{grid.first.x + 1, grid.first.y, grid.first.z}].getu().getx();
+                        numx++;
                     }
                 }
                 if (mactable.find({ grid.first.x, grid.first.y + 1, grid.first.z }) != mactable.end()) {
-                    if (mactable[{grid.first.x, grid.first.y + 1, grid.first.z}].getlayer() == i - 1) {
-                        
+                    if (mactable[{grid.first.x, grid.first.y + 1, grid.first.z}].getlayer() == i - 1 && mactable[{grid.first.x, grid.first.y + 1, grid.first.z}].getidentity() != 1) {
+                        avgy += mactable[{grid.first.x, grid.first.y + 1, grid.first.z}].getu().gety();
+                        numy++;
                     }
                 }
                 if (mactable.find({ grid.first.x, grid.first.y, grid.first.z + 1 }) != mactable.end()) {
-                    if (mactable[{grid.first.x, grid.first.y, grid.first.z + 1}].getlayer() == i - 1) {
-                        
+                    if (mactable[{grid.first.x, grid.first.y, grid.first.z + 1}].getlayer() == i - 1 && mactable[{grid.first.x, grid.first.y, grid.first.z + 1}].getidentity() != 1) {
+                        avgz += mactable[{grid.first.x, grid.first.y, grid.first.z + 1}].getu().getz();
+                        numz++;
                     }
                 }
                 if (mactable.find({ grid.first.x - 1, grid.first.y, grid.first.z }) != mactable.end()) {
-                    if (mactable[{grid.first.x - 1, grid.first.y, grid.first.z}].getlayer() == i - 1) {
-                        
+                    if (mactable[{grid.first.x - 1, grid.first.y, grid.first.z}].getlayer() == i - 1 && mactable[{grid.first.x - 1, grid.first.y, grid.first.z}].getidentity() != 1) {
+                        avgx += mactable[{grid.first.x - 1, grid.first.y, grid.first.z}].getu().getx();
+                        numx++;
                     }
                 }
                 if (mactable.find({ grid.first.x, grid.first.y - 1, grid.first.z }) != mactable.end()) {
-                    if (mactable[{grid.first.x, grid.first.y - 1, grid.first.z}].getlayer() == i - 1) {
-                        
+                    if (mactable[{grid.first.x, grid.first.y - 1, grid.first.z}].getlayer() == i - 1 && mactable[{grid.first.x, grid.first.y - 1, grid.first.z}].getidentity() != 1) {
+                        avgy += mactable[{grid.first.x, grid.first.y - 1, grid.first.z}].getu().gety();
+                        numy++;
                     }
                 }
                 if (mactable.find({ grid.first.x, grid.first.y, grid.first.z - 1 }) != mactable.end()) {
                     if (mactable[{grid.first.x, grid.first.y, grid.first.z - 1}].getlayer() == i - 1) {
-                        
+                        avgz += mactable[{grid.first.x, grid.first.y, grid.first.z - 1}].getu().getz();
+                        numz++;
                     }
                 }
+                if (numx > 0) {
+                    avgx /= (double)numx;
+                }
+                else {
+                    avgx = grid.second.getu().getx();
+                }
+                if (numy > 0) {
+                    avgy /= (double)numy;
+                }
+                else {
+                    avgy = grid.second.getu().gety();
+                }
+                if (numz > 0) {
+                    avgz /= (double)numz;
+                }
+                else {
+                    avgz = grid.second.getu().getz();
+                }
+                grid.second.setu(Vect(avgx, avgy, avgz));
                 grid.second.setlayer(i);
             }
         }
