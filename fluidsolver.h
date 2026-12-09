@@ -24,6 +24,7 @@ Punto traceparticle(double x, double y, double z, double t, unordered_map<ThreeD
 Vect getvelocity(double x, double y, double z, unordered_map<ThreeDInt, GridCell, ThreeDIntHash>& mactable);
 double getinterpolatedval(double x, double y, double z, int index, unordered_map<ThreeDInt, GridCell, ThreeDIntHash>& mactable);
 void applyviscosity(unordered_map<ThreeDInt, GridCell, ThreeDIntHash>& mactable);
+double scalarlaplacian(unordered_map<ThreeDInt, GridCell, ThreeDIntHash>& mactable, ThreeDInt grid, int index);
 void calcpressure();
 void applypressure();
 void applyexternalforces(unordered_map<ThreeDInt, GridCell, ThreeDIntHash>& mactable, double time);

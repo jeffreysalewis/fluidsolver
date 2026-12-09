@@ -195,11 +195,19 @@ void fluiddynamicsalgo(unordered_map<ThreeDInt, GridCell, ThreeDIntHash>& mactab
     //advace velocity field
     //apply convection w/ backwards particle trace
     for (auto& grid : mactable) {
+        mactable[grid.first].setistempu(false);
         Punto y = traceparticle(grid.first.x, grid.first.y, grid.first.z, dt, mactable); //time might need to be dt instead
         if (mactable.find({ (int)y.getx(), (int)y.gety(), (int)y.getz() }) != mactable.end()) {
-            mactable[grid.first].setu(mactable[{ (int)y.getx(), (int)y.gety(), (int)y.getz() }].getu());
+            mactable[grid.first].settempu(mactable[{ (int)y.getx(), (int)y.gety(), (int)y.getz() }].getu());
+            mactable[grid.first].setistempu(true);
         }
         //might need an else but ill hold off for now
+    }
+    for (auto& grid : mactable) {
+        if (mactable[grid.first].getistempu()) {
+            mactable[grid.first].setu(mactable[grid.first].gettempu());
+            mactable[grid.first].setistempu(false);
+        }
     }
     //apply external forces
     applyexternalforces(mactable, time);
@@ -393,57 +401,70 @@ void applyexternalforces(unordered_map<ThreeDInt, GridCell, ThreeDIntHash>& mact
 }
 
 void applyviscosity(unordered_map<ThreeDInt, GridCell, ThreeDIntHash>& mactable) {
-    double viscosity = 0.1;
-    if (viscosity == 0) {
+    double kineviscosity = 0.1;
+    if (kineviscosity == 0) {
         return;
     }
     Vect lapacian = Vect();
     for (auto& grid : mactable) {
-        if (grid.second.getidentity() == 1) {
-            int numx = 0;
-            int numy = 0;
-            int numz = 0;
-            double avgx = 0;
-            double avgy = 0;
-            double avgz = 0;
-            if (mactable.find({ grid.first.x + 1, grid.first.y, grid.first.z }) != mactable.end()) {
-                if (mactable[{grid.first.x + 1, grid.first.y, grid.first.z}].getidentity() == 1) {
-                    avgx += mactable[{grid.first.x + 1, grid.first.y, grid.first.z}].getu().getx();
-                    numx++;
-                }
-            }
-            if (mactable.find({ grid.first.x, grid.first.y + 1, grid.first.z }) != mactable.end()) {
-                if (mactable[{grid.first.x, grid.first.y + 1, grid.first.z}].getidentity() == 1) {
-                    avgy += mactable[{grid.first.x, grid.first.y + 1, grid.first.z}].getu().gety();
-                    numy++;
-                }
-            }
-            if (mactable.find({ grid.first.x, grid.first.y, grid.first.z + 1 }) != mactable.end()) {
-                if (mactable[{grid.first.x, grid.first.y, grid.first.z + 1}].getidentity() == 1) {
-                    avgz += mactable[{grid.first.x, grid.first.y, grid.first.z + 1}].getu().getz();
-                    numz++;
-                }
-            }
-            if (mactable.find({ grid.first.x - 1, grid.first.y, grid.first.z }) != mactable.end()) {
-                if (mactable[{grid.first.x - 1, grid.first.y, grid.first.z}].getidentity() == 1) {
-                    avgx += mactable[{grid.first.x - 1, grid.first.y, grid.first.z}].getu().getx();
-                    numx++;
-                }
-            }
-            if (mactable.find({ grid.first.x, grid.first.y - 1, grid.first.z }) != mactable.end()) {
-                if (mactable[{grid.first.x, grid.first.y - 1, grid.first.z}].getidentity() == 1) {
-                    avgy += mactable[{grid.first.x, grid.first.y - 1, grid.first.z}].getu().gety();
-                    numy++;
-                }
-            }
-            if (mactable.find({ grid.first.x, grid.first.y, grid.first.z - 1 }) != mactable.end()) {
-                if (mactable[{grid.first.x, grid.first.y, grid.first.z - 1}].getidentity() == 1) {
-                    avgz += mactable[{grid.first.x, grid.first.y, grid.first.z - 1}].getu().getz();
-                    numz++;
-                }
+        lapacian = Vect(scalarlaplacian(mactable, grid.first, 0), scalarlaplacian(mactable, grid.first, 1), scalarlaplacian(mactable, grid.first, 2));
+        mactable[grid.first].settempu(lapacian.multiply(kineviscosity).multiply(dt));
+    }
+    for (auto& grid : mactable) {
+        mactable[grid.first].setu(mactable[grid.first].getu().add(mactable[grid.first].getu()));
+    }
+}
+
+double scalarlaplacian(unordered_map<ThreeDInt, GridCell, ThreeDIntHash>& mactable, ThreeDInt grid, int index) {
+    if (mactable[grid].getidentity() == 1) {
+        int numx = 0;
+        int numy = 0;
+        int numz = 0;
+        double avgx = 0;
+        double avgy = 0;
+        double avgz = 0;
+        if (mactable.find({ grid.x + 1, grid.y, grid.z }) != mactable.end()) {
+            if (mactable[{grid.x + 1, grid.y, grid.z}].getidentity() == 1) {
+                avgx += mactable[{grid.x + 1, grid.y, grid.z}].getu().getx();
+                numx++;
             }
         }
+        if (mactable.find({ grid.x, grid.y + 1, grid.z }) != mactable.end()) {
+            if (mactable[{grid.x, grid.y + 1, grid.z}].getidentity() == 1) {
+                avgy += mactable[{grid.x, grid.y + 1, grid.z}].getu().gety();
+                numy++;
+            }
+        }
+        if (mactable.find({ grid.x, grid.y, grid.z + 1 }) != mactable.end()) {
+            if (mactable[{grid.x, grid.y, grid.z + 1}].getidentity() == 1) {
+                avgz += mactable[{grid.x, grid.y, grid.z + 1}].getu().getz();
+                numz++;
+            }
+        }
+        if (mactable.find({ grid.x - 1, grid.y, grid.z }) != mactable.end()) {
+            if (mactable[{grid.x - 1, grid.y, grid.z}].getidentity() == 1) {
+                avgx += mactable[{grid.x - 1, grid.y, grid.z}].getu().getx();
+                numx++;
+            }
+        }
+        if (mactable.find({ grid.x, grid.y - 1, grid.z }) != mactable.end()) {
+            if (mactable[{grid.x, grid.y - 1, grid.z}].getidentity() == 1) {
+                avgy += mactable[{grid.x, grid.y - 1, grid.z}].getu().gety();
+                numy++;
+            }
+        }
+        if (mactable.find({ grid.x, grid.y, grid.z - 1 }) != mactable.end()) {
+            if (mactable[{grid.x, grid.y, grid.z - 1}].getidentity() == 1) {
+                avgz += mactable[{grid.x, grid.y, grid.z - 1}].getu().getz();
+                numz++;
+            }
+        }
+        if (numx + numy + numz > 0) {
+            double avg = avgx + avgy + avgz - (numx + numy + numz) * mactable[grid].getu().toarr()[index];
+            return avg;
+        }
     }
+    return 0;
 }
 
 void calcpressure() {
