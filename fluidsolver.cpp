@@ -17,11 +17,12 @@ using namespace std;
 
 const int width = 640;
 const int height = 360;
-int img[height][width][3];
+int img[height][width][4];
 int back[3] = { 23, 23, 23 };
-double kcfl = 1 / 24.0;
-int simbox[3] = {1000, 1000, 20};
-double dt = 1.0 / 24;
+double kcfl = 3.0;
+int simbox[3] = {6, 3, 6};
+int steps = 2;
+double dt = (1.0 / 24) / steps;
 int h = 1;
 //double h = 1.0; //cell width
 
@@ -42,10 +43,10 @@ int h = 1;
 
 int main()
 {
-    int numframes = 10;
+    int numframes = 35 * steps;
     double time = 0;
     Punto pat = Punto();
-    Punto pfrom = Punto(0, 0, 1);
+    Punto pfrom = Punto(0, 0, 10);
     Vect vup = Vect(0, 1, 0);
     Vect e3 = pat.minus(pfrom).normalize();
     Vect e1 = e3.cross(vup).normalize();
@@ -85,8 +86,8 @@ int main()
 
     vector<Particle> particles = {};
     particles.push_back(Particle(0, 0, 0));
-    particles.push_back(Particle(0, 0.2, 0));
-    particles.push_back(Particle(0.3, 0.1, -0.2));
+    particles.push_back(Particle(0, 1, 0));
+    particles.push_back(Particle(3, 1, -1));
     unordered_map<ThreeDInt, GridCell, ThreeDIntHash> mactable;
     mactable[{1, 2, 3}] = GridCell();
     std::cout << mactable.at({1,2,3}).print() << std::endl;
@@ -100,7 +101,7 @@ int main()
         {2},
         {3}
     };
-    Punto z = Punto(2, 2, 3);
+    Punto z = Punto(4, 2, 4);
     Matrix a = Matrix(am);
     Matrix b = Matrix(bm);
     Matrix res = a.multiply(z.tomatrix());
@@ -119,64 +120,69 @@ int main()
         }
     }*/
     for (int f = 0; f < numframes; f++) {
-        time += dt;
         for (int i = 0; i < height; i++) {
             for (int j = 0; j < width; j++) {
                 img[i][j][0] = back[0];
                 img[i][j][1] = back[1];
                 img[i][j][2] = back[2];
+                img[i][j][3] = far;
             }
         }
         fluiddynamicsalgo(mactable, particles, time);
-        for (auto& p : particles) {
-            //put 3d pt to screenspace logic here
-            Matrix ppt = p.getpunto().tohmatrix();
-            Matrix xyzw = projmtx.multiply(ppt);
-            //clip test goes here
-            double thex = xyzw.getmatrix()[0][0];
-            double they = xyzw.getmatrix()[1][0];
-            double thez = xyzw.getmatrix()[2][0];
-            double thew = xyzw.getmatrix()[3][0];
-            if (thex > -1*thew && thex < thew && they > -1 * thew && they < thew && thez > -1 * thew && thez < thew) {
-                Matrix xy = Matrix({
-                    {thex / thew},
-                    {they / thew},
-                    {1}
-                    });
-                Matrix pixel = screenspace.multiply(xy);
-                int px = (int)pixel.getmatrix()[0][0];
-                int py = (int)pixel.getmatrix()[1][0];
-                img[py][px][0] = (int)p.getcolor().getx();
-                img[py][px][1] = (int)p.getcolor().gety();
-                img[py][px][2] = (int)p.getcolor().getz();
-                //might want to add extra dimension here for distance testing
+        if (f % steps == 0) {
+            std::cout << mactable.size() << std::endl;
+            for (auto& p : particles) {
+                //put 3d pt to screenspace logic here
+                Matrix ppt = p.getpunto().tohmatrix();
+                Matrix xyzw = projmtx.multiply(ppt);
+                //clip test goes here
+                double thex = xyzw.getmatrix()[0][0];
+                double they = xyzw.getmatrix()[1][0];
+                double thez = xyzw.getmatrix()[2][0];
+                double thew = xyzw.getmatrix()[3][0];
+                if (thex > -1 * thew && thex < thew && they > -1 * thew && they < thew && thez > -1 * thew && thez < thew) {
+                    Matrix xy = Matrix({
+                        {thex / thew},
+                        {they / thew},
+                        {1}
+                        });
+                    Matrix pixel = screenspace.multiply(xy);
+                    int px = (int)pixel.getmatrix()[0][0];
+                    int py = (int)pixel.getmatrix()[1][0];
+                    img[py][px][0] = (int)p.getcolor().getx();
+                    img[py][px][1] = (int)p.getcolor().gety();
+                    img[py][px][2] = (int)p.getcolor().getz();
+                    //might want to add extra dimension here for distance testing
+                }
             }
-        }
-        string framenum;
-        if (f < 10) {
-            framenum = "000" + to_string(f);
-        }
-        else if (f < 100) {
-            framenum = "00" + to_string(f);
-        }
-        else if (f < 1000) {
-            framenum = "0" + to_string(f);
-        }
-        else {
-            framenum = "" + to_string(f);
-        }
-        string filename = "fluidsolve_12_08_26_" + framenum + ".ppm";
-        ofstream Render(filename);
-        Render << "P3\n";
-        Render << width << " " << height << "\n";
-        Render << "255\n";
-        for (int i = 0; i < height; i++) {
-            for (int j = 0; j < width; j++) {
-                Render << img[i][j][0] << " " << img[i][j][1] << " " << img[i][j][2] << "  ";
+            int frame = f / steps;
+            string framenum;
+            if (frame < 10) {
+                framenum = "000" + to_string(frame);
             }
-            Render << "\n";
+            else if (frame < 100) {
+                framenum = "00" + to_string(frame);
+            }
+            else if (frame < 1000) {
+                framenum = "0" + to_string(frame);
+            }
+            else {
+                framenum = "" + to_string(frame);
+            }
+            string filename = "fluidsolve_12_09_26_" + framenum + ".ppm";
+            ofstream Render(filename);
+            Render << "P3\n";
+            Render << width << " " << height << "\n";
+            Render << "255\n";
+            for (int i = 0; i < height; i++) {
+                for (int j = 0; j < width; j++) {
+                    Render << img[i][j][0] << " " << img[i][j][1] << " " << img[i][j][2] << "  ";
+                }
+                Render << "\n";
+            }
+            Render.close();
         }
-        Render.close();
+        time += dt;
     }
     std::cout << "\nthis is a fluid solver that i made!\n" << endl;
     return 0;
@@ -191,8 +197,11 @@ void fluiddynamicsalgo(unordered_map<ThreeDInt, GridCell, ThreeDIntHash>& mactab
     //apply external forces
     applyexternalforces(mactable, time);
     //apply viscosity
+    applyviscosity();
     //calculate pressure to satisfy delta dot u = 0
+    calcpressure();
     //apply pressure
+    applypressure();
     //extrapolate fluid velocities into buffer zone
     extrapolatefluidvelocities(mactable);
     //set solid cell velocities to 0 (note: also need to make sure neighbors also have the connecting v's zeroed out
@@ -374,6 +383,18 @@ void applyexternalforces(unordered_map<ThreeDInt, GridCell, ThreeDIntHash>& mact
     for (auto& grid : mactable) {
         grid.second.setu(grid.second.getu().add(gravity));
     }
+}
+
+void applyviscosity() {
+
+}
+
+void calcpressure() {
+
+}
+
+void applypressure() {
+
 }
 
 void extrapolatefluidvelocities(unordered_map<ThreeDInt, GridCell, ThreeDIntHash>& mactable) {
