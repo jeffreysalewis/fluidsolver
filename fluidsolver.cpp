@@ -19,8 +19,8 @@ const int width = 640;
 const int height = 360;
 int img[height][width][4];
 int back[3] = { 23, 23, 23 };
-double kcfl = 3.0;
-int simbox[3] = {6, 3, 6};
+double kcfl = 4.0;
+int simbox[3] = {5, 2, 5};
 int steps = 2;
 double dt = (1.0 / 24) / steps;
 int h = 1;
@@ -46,7 +46,7 @@ int main()
     int numframes = 35 * steps;
     double time = 0;
     Punto pat = Punto();
-    Punto pfrom = Punto(0, 0, 10);
+    Punto pfrom = Punto(0, 0, 6);
     Vect vup = Vect(0, 1, 0);
     Vect e3 = pat.minus(pfrom).normalize();
     Vect e1 = e3.cross(vup).normalize();
@@ -88,6 +88,7 @@ int main()
     particles.push_back(Particle(0, 0, 0));
     particles.push_back(Particle(0, 1, 0));
     particles.push_back(Particle(3, 1, -1));
+    particles.push_back(Particle(-2, 0, -2));
     unordered_map<ThreeDInt, GridCell, ThreeDIntHash> mactable;
     mactable[{1, 2, 3}] = GridCell();
     std::cout << mactable.at({1,2,3}).print() << std::endl;
@@ -193,7 +194,9 @@ void fluiddynamicsalgo(unordered_map<ThreeDInt, GridCell, ThreeDIntHash>& mactab
     dynamicgridupdate(mactable, particles);
     //advace velocity field
     //apply convection w/ backwards particle trace
-    //traceparticle();
+    for (auto& grid : mactable) {
+        //traceparticle();
+    }
     //apply external forces
     applyexternalforces(mactable, time);
     //apply viscosity
@@ -279,7 +282,7 @@ void dynamicgridupdate(unordered_map<ThreeDInt, GridCell, ThreeDIntHash>& mactab
             mactable[l].setidentity(1); //set identity to fluid
             mactable[l].setlayer(0);
         }
-        else if (true) {
+        else if (abs(l.x) < simbox[0] && l.y > -1*simbox[1] && abs(l.z) < simbox[2]) {
             mactable[l].setidentity(1); //set identity to fluid
             mactable[l].setlayer(0);
         }
