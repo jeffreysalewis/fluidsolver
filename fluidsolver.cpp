@@ -26,7 +26,7 @@ int img[height][width][4];
 int back[3] = { 23, 23, 23 };
 double kcfl = 6.0;
 int simbox[3] = {20, 10, 20};
-int steps = 16;
+int steps = 8;
 double dt = (1.0 / 24) / steps;
 int h = 1;
 double patm = 1;
@@ -251,14 +251,14 @@ void fluiddynamicsalgo(unordered_map<ThreeDInt, GridCell, ThreeDIntHash>& mactab
             }
             if (mactable.find({ grid.first.x, grid.first.y + 1, grid.first.z }) != mactable.end()) {
                 if (mactable[{grid.first.x, grid.first.y + 1, grid.first.z}].getidentity() == 2) {
-                    if (mactable[{grid.first.x, grid.first.y + 1, grid.first.z}].getu().getx() > 0) {
+                    if (mactable[{grid.first.x, grid.first.y + 1, grid.first.z}].getu().gety() > 0) {
                         mactable[{grid.first.x, grid.first.y + 1, grid.first.z}].setu(Vect(mactable[{grid.first.x, grid.first.y + 1, grid.first.z}].getu().getx(), 0, mactable[{grid.first.x, grid.first.y + 1, grid.first.z}].getu().getz()));
                     }
                 }
             }
             if (mactable.find({ grid.first.x, grid.first.y, grid.first.z + 1 }) != mactable.end()) {
                 if (mactable[{grid.first.x, grid.first.y, grid.first.z + 1}].getidentity() == 2) {
-                    if (mactable[{grid.first.x, grid.first.y, grid.first.z + 1}].getu().getx() > 0) {
+                    if (mactable[{grid.first.x, grid.first.y, grid.first.z + 1}].getu().getz() > 0) {
                         mactable[{grid.first.x, grid.first.y, grid.first.z + 1}].setu(Vect(mactable[{grid.first.x, grid.first.y, grid.first.z + 1}].getu().getx(), mactable[{grid.first.x, grid.first.y, grid.first.z + 1}].getu().gety(), 0));
                     }
                 }
@@ -272,14 +272,14 @@ void fluiddynamicsalgo(unordered_map<ThreeDInt, GridCell, ThreeDIntHash>& mactab
             }
             if (mactable.find({ grid.first.x, grid.first.y - 1, grid.first.z }) != mactable.end()) {
                 if (mactable[{grid.first.x, grid.first.y - 1, grid.first.z}].getidentity() == 2) {
-                    if (mactable[{grid.first.x, grid.first.y - 1, grid.first.z}].getu().getx() < 0) {
+                    if (mactable[{grid.first.x, grid.first.y - 1, grid.first.z}].getu().gety() < 0) {
                         mactable[{grid.first.x, grid.first.y - 1, grid.first.z}].setu(Vect(mactable[{grid.first.x, grid.first.y - 1, grid.first.z}].getu().getx(), 0, mactable[{grid.first.x, grid.first.y - 1, grid.first.z}].getu().getz()));
                     }
                 }
             }
             if (mactable.find({ grid.first.x, grid.first.y, grid.first.z - 1 }) != mactable.end()) {
                 if (mactable[{grid.first.x, grid.first.y, grid.first.z - 1}].getidentity() == 2) {
-                    if (mactable[{grid.first.x, grid.first.y, grid.first.z - 1}].getu().getx() < 0) {
+                    if (mactable[{grid.first.x, grid.first.y, grid.first.z - 1}].getu().getz() < 0) {
                         mactable[{grid.first.x, grid.first.y, grid.first.z - 1}].setu(Vect(mactable[{grid.first.x, grid.first.y, grid.first.z - 1}].getu().getx(), mactable[{grid.first.x, grid.first.y, grid.first.z - 1}].getu().gety(), 0));
                     }
                 }
