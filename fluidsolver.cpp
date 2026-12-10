@@ -12,11 +12,13 @@
 #include <vector>
 #include <sstream>
 #include <unordered_map> //hash table
-//#include <Eigen/Dense> //eigen 5.0.1
-#include <Eigen/Sparse>
+#include <Eigen/Sparse> //eigen 5.0.1
 //#include<thread>
 using namespace std;
 using Eigen::MatrixXd;
+using Eigen::VectorXd;
+using Eigen::SparseMatrix;
+using Eigen::BiCGSTAB;
 
 const int width = 640;
 const int height = 360;
@@ -174,7 +176,7 @@ int main()
             else {
                 framenum = "" + to_string(frame);
             }
-            string filename = "fluidsolve_12_09_26_" + framenum + ".ppm";
+            string filename = "fluidsolve_12_10_26_" + framenum + ".ppm";
             ofstream Render(filename);
             Render << "P3\n";
             Render << width << " " << height << "\n";
@@ -475,14 +477,14 @@ void calcpressure(unordered_map<ThreeDInt, GridCell, ThreeDIntHash>& mactable) {
     int i = 0;
     double rho = 1;
     //typedef Matrix<double, Dynamic, Dynamic> MatrixXd;
-    MatrixXd a;
-    MatrixXd p;
-    MatrixXd b;
     //set nums (ids) for everyone
     for (auto& grid : mactable) {
         mactable[grid.first].setnum(i);
         i++;
     }
+    SparseMatrix<double> a(i, i);
+    VectorXd p(i);
+    VectorXd b(i);
     for (auto& grid : mactable) {
         int total = 0;
         int ki = 0;
@@ -491,7 +493,7 @@ void calcpressure(unordered_map<ThreeDInt, GridCell, ThreeDIntHash>& mactable) {
             if (mactable[{grid.first.x + 1, grid.first.y, grid.first.z}].getidentity() < 2) {
                 total--;
                 if (mactable[{grid.first.x + 1, grid.first.y, grid.first.z}].getidentity() == 1) {
-                    a(tempnum, mactable[{grid.first.x + 1, grid.first.y, grid.first.z}].getnum()) = 1;
+                    a.insert(tempnum, mactable[{grid.first.x + 1, grid.first.y, grid.first.z}].getnum()) = 1;
                 }
                 else {
                     ki++;
@@ -502,7 +504,7 @@ void calcpressure(unordered_map<ThreeDInt, GridCell, ThreeDIntHash>& mactable) {
             if (mactable[{grid.first.x, grid.first.y + 1, grid.first.z}].getidentity() < 2) {
                 total--;
                 if (mactable[{grid.first.x, grid.first.y + 1, grid.first.z}].getidentity() == 1) {
-                    a(tempnum, mactable[{grid.first.x, grid.first.y + 1, grid.first.z}].getnum()) = 1;
+                    a.insert(tempnum, mactable[{grid.first.x, grid.first.y + 1, grid.first.z}].getnum()) = 1;
                 }
                 else {
                     ki++;
@@ -513,7 +515,7 @@ void calcpressure(unordered_map<ThreeDInt, GridCell, ThreeDIntHash>& mactable) {
             if (mactable[{grid.first.x, grid.first.y, grid.first.z + 1}].getidentity() < 2) {
                 total--;
                 if (mactable[{grid.first.x, grid.first.y, grid.first.z + 1}].getidentity() == 1) {
-                    a(tempnum, mactable[{grid.first.x, grid.first.y, grid.first.z + 1}].getnum()) = 1;
+                    a.insert(tempnum, mactable[{grid.first.x, grid.first.y, grid.first.z + 1}].getnum()) = 1;
                 }
                 else {
                     ki++;
@@ -524,7 +526,7 @@ void calcpressure(unordered_map<ThreeDInt, GridCell, ThreeDIntHash>& mactable) {
             if (mactable[{grid.first.x - 1, grid.first.y, grid.first.z}].getidentity() < 2) {
                 total--;
                 if (mactable[{grid.first.x - 1, grid.first.y, grid.first.z}].getidentity() == 1) {
-                    a(tempnum, mactable[{grid.first.x - 1, grid.first.y, grid.first.z}].getnum()) = 1;
+                    a.insert(tempnum, mactable[{grid.first.x - 1, grid.first.y, grid.first.z}].getnum()) = 1;
                 }
                 else {
                     ki++;
@@ -535,7 +537,7 @@ void calcpressure(unordered_map<ThreeDInt, GridCell, ThreeDIntHash>& mactable) {
             if (mactable[{grid.first.x, grid.first.y - 1, grid.first.z}].getidentity() < 2) {
                 total--;
                 if (mactable[{grid.first.x, grid.first.y - 1, grid.first.z}].getidentity() == 1) {
-                    a(tempnum, mactable[{grid.first.x, grid.first.y - 1, grid.first.z}].getnum()) = 1;
+                    a.insert(tempnum, mactable[{grid.first.x, grid.first.y - 1, grid.first.z}].getnum()) = 1;
                 }
                 else {
                     ki++;
@@ -546,19 +548,26 @@ void calcpressure(unordered_map<ThreeDInt, GridCell, ThreeDIntHash>& mactable) {
             if (mactable[{grid.first.x, grid.first.y, grid.first.z - 1}].getidentity() < 2) {
                 total--;
                 if (mactable[{grid.first.x, grid.first.y, grid.first.z - 1}].getidentity() == 1) {
-                    a(tempnum, mactable[{grid.first.x, grid.first.y, grid.first.z - 1}].getnum()) = 1;
+                    a.insert(tempnum, mactable[{grid.first.x, grid.first.y, grid.first.z - 1}].getnum()) = 1;
                 }
                 else {
                     ki++;
                 }
             }
         }
-        a(tempnum, tempnum) = total;
+        a.insert(tempnum, tempnum) = total;
         double term = dt / (rho * h);
         double term2 = ki * patm;
         b(tempnum) = term * divvectfield(mactable, grid.first) - term2;
     }
     //solve system of equations here
+    BiCGSTAB<SparseMatrix<double> > solver;
+    solver.compute(a);
+    p = solver.solve(b);
+    p = solver.solve(b);
+    for (auto& grid : mactable) {
+        mactable[grid.first].setp(p(mactable[grid.first].getnum()));
+    }
 }
 
 double divvectfield(unordered_map<ThreeDInt, GridCell, ThreeDIntHash>& mactable, ThreeDInt grid) {
