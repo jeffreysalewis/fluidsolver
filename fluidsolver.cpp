@@ -24,9 +24,9 @@ const int width = 640;
 const int height = 360;
 int img[height][width][4];
 int back[3] = { 23, 23, 23 };
-double kcfl = 3.0;
-int simbox[3] = {5, 2, 5};
-int steps = 2;
+double kcfl = 6.0;
+int simbox[3] = {20, 10, 20};
+int steps = 16;
 double dt = (1.0 / 24) / steps;
 int h = 1;
 double patm = 1;
@@ -52,7 +52,7 @@ int main()
     int numframes = 35 * steps;
     double time = 0;
     Punto pat = Punto();
-    Punto pfrom = Punto(0, 0, 5);
+    Punto pfrom = Punto(0, 0, 30);
     Vect vup = Vect(0, 1, 0);
     Vect e3 = pat.minus(pfrom).normalize();
     Vect e1 = e3.cross(vup).normalize();
@@ -76,7 +76,7 @@ int main()
     double zoomy = 1/tan(fov/2.0);
     double zoomx = zoomy/ar;
     double near = 0.1;
-    double far = 100;
+    double far = 200;
     Matrix clipmtx = Matrix({
         {zoomx, 0, 0, 0},
         {0, zoomy, 0, 0},
@@ -95,6 +95,14 @@ int main()
     particles.push_back(Particle(0, 1, 0));
     particles.push_back(Particle(3, 1, -1));
     particles.push_back(Particle(-2, 0, -2));
+    for (int i = 0; i < 100; i++) {
+        for (int j = 0; j < 10; j++) {
+            for (int k = 0; k < 50; k++) {
+                particles.push_back(Particle(i/10.0, j/10.0, k/10.0));
+                particles.push_back(Particle(i / 10.0, j / 10.0 + 1, k / 10.0));
+            }
+        }
+    }
     unordered_map<ThreeDInt, GridCell, ThreeDIntHash> mactable;
     mactable[{1, 2, 3}] = GridCell();
     std::cout << mactable.at({1,2,3}).print() << std::endl;
@@ -132,7 +140,7 @@ int main()
                 img[i][j][0] = back[0];
                 img[i][j][1] = back[1];
                 img[i][j][2] = back[2];
-                img[i][j][3] = far;
+                img[i][j][3] = far * 100;
             }
         }
         fluiddynamicsalgo(mactable, particles, time);
@@ -156,10 +164,13 @@ int main()
                     Matrix pixel = screenspace.multiply(xy);
                     int px = (int)pixel.getmatrix()[0][0];
                     int py = (int)pixel.getmatrix()[1][0];
-                    img[py][px][0] = (int)p.getcolor().getx();
-                    img[py][px][1] = (int)p.getcolor().gety();
-                    img[py][px][2] = (int)p.getcolor().getz();
-                    //might want to add extra dimension here for distance testing
+                    if (p.getpunto().getz() < img[py][px][3]) {
+                        img[py][px][0] = (int)p.getcolor().getx();
+                        img[py][px][1] = (int)p.getcolor().gety();
+                        img[py][px][2] = (int)p.getcolor().getz();
+                        //might want to add extra dimension here for distance testing
+                        img[py][px][3] = (int)(p.getpunto().getz()*100);
+                    }
                 }
             }
             int frame = f / steps;
@@ -400,8 +411,10 @@ double getinterpolatedval(double x, double y, double z, int index, unordered_map
 }
 
 void applyexternalforces(unordered_map<ThreeDInt, GridCell, ThreeDIntHash>& mactable, double time) {
-    Vect gravity = Vect(0, -9.8 * dt, 0);
+    Vect gravity = Vect(0, -1 * dt, 0);
     for (auto& grid : mactable) {
+        Vect whirl = Vect(-1 * grid.first.x, -1 * grid.first.y, -1 * grid.first.z);
+        whirl = whirl.multiply(dt*0.5);
         grid.second.setu(grid.second.getu().add(gravity));
     }
 }
