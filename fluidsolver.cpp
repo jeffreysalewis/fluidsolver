@@ -12,8 +12,11 @@
 #include <vector>
 #include <sstream>
 #include <unordered_map> //hash table
+#include <Eigen/Dense> //eigen 5.0.1
+#include <Eigen/Sparse>
 //#include<thread>
 using namespace std;
+using Eigen::MatrixXd;
 
 const int width = 640;
 const int height = 360;
@@ -214,9 +217,9 @@ void fluiddynamicsalgo(unordered_map<ThreeDInt, GridCell, ThreeDIntHash>& mactab
     //apply viscosity
     applyviscosity(mactable);
     //calculate pressure to satisfy delta dot u = 0
-    calcpressure();
+    calcpressure(mactable);
     //apply pressure
-    applypressure();
+    applypressure(mactable);
     //extrapolate fluid velocities into buffer zone
     extrapolatefluidvelocities(mactable);
     //set solid cell velocities to 0 (note: also need to make sure neighbors also have the connecting v's zeroed out
@@ -467,11 +470,21 @@ double scalarlaplacian(unordered_map<ThreeDInt, GridCell, ThreeDIntHash>& mactab
     return 0;
 }
 
-void calcpressure() {
+void calcpressure(unordered_map<ThreeDInt, GridCell, ThreeDIntHash>& mactable) {
 
 }
 
-void applypressure() {
+void applypressure(unordered_map<ThreeDInt, GridCell, ThreeDIntHash>& mactable) {
+    return;
+    /*for (auto& grid : mactable) {
+        double rho = 0;
+        double term = dt / (rho * h);
+        Vect newu;
+        mactable[grid.first].setu(newu);
+    }*/
+}
+
+void pressuregradient(unordered_map<ThreeDInt, GridCell, ThreeDIntHash>& mactable) {
 
 }
 
