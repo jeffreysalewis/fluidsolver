@@ -26,7 +26,8 @@ double getinterpolatedval(double x, double y, double z, int index, unordered_map
 void applyviscosity(unordered_map<ThreeDInt, GridCell, ThreeDIntHash>& mactable);
 double scalarlaplacian(unordered_map<ThreeDInt, GridCell, ThreeDIntHash>& mactable, ThreeDInt grid, int index);
 void calcpressure(unordered_map<ThreeDInt, GridCell, ThreeDIntHash>& mactable);
+double divvectfield(unordered_map<ThreeDInt, GridCell, ThreeDIntHash>& mactable, ThreeDInt grid);
 void applypressure(unordered_map<ThreeDInt, GridCell, ThreeDIntHash>& mactable);
-void pressuregradient(unordered_map<ThreeDInt, GridCell, ThreeDIntHash>& mactable);
+Vect pressuregradient(unordered_map<ThreeDInt, GridCell, ThreeDIntHash>& mactable, ThreeDInt grid);
 void applyexternalforces(unordered_map<ThreeDInt, GridCell, ThreeDIntHash>& mactable, double time);
 void extrapolatefluidvelocities(unordered_map<ThreeDInt, GridCell, ThreeDIntHash>& mactable);

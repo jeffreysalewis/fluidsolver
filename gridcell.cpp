@@ -10,6 +10,15 @@ GridCell::GridCell() {
 	istempu = false;
 	identity = -1; //0 is air, 1 is fluid, 2 is solid, -1 is null
 	layer = 0;
+	num = -1;
+}
+
+void GridCell::setp(double pressure) {
+	p = pressure;
+}
+
+double GridCell::getp() {
+	return p;
 }
 
 void GridCell::setu(Vect v) {
@@ -50,6 +59,14 @@ void GridCell::setlayer(int l) {
 
 int GridCell::getlayer() {
 	return layer;
+}
+
+void GridCell::setnum(int n) {
+	num = n;
+}
+
+int GridCell::getnum() {
+	return num;
 }
 
 string GridCell::print() {

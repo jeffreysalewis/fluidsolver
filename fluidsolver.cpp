@@ -12,7 +12,7 @@
 #include <vector>
 #include <sstream>
 #include <unordered_map> //hash table
-#include <Eigen/Dense> //eigen 5.0.1
+//#include <Eigen/Dense> //eigen 5.0.1
 #include <Eigen/Sparse>
 //#include<thread>
 using namespace std;
@@ -27,6 +27,7 @@ int simbox[3] = {5, 2, 5};
 int steps = 2;
 double dt = (1.0 / 24) / steps;
 int h = 1;
+double patm = 1;
 //double h = 1.0; //cell width
 
 //struct ThreeDInt
@@ -471,21 +472,152 @@ double scalarlaplacian(unordered_map<ThreeDInt, GridCell, ThreeDIntHash>& mactab
 }
 
 void calcpressure(unordered_map<ThreeDInt, GridCell, ThreeDIntHash>& mactable) {
+    int i = 0;
+    double rho = 1;
+    //typedef Matrix<double, Dynamic, Dynamic> MatrixXd;
+    MatrixXd a;
+    MatrixXd p;
+    MatrixXd b;
+    //set nums (ids) for everyone
+    for (auto& grid : mactable) {
+        mactable[grid.first].setnum(i);
+        i++;
+    }
+    for (auto& grid : mactable) {
+        int total = 0;
+        int ki = 0;
+        int tempnum = mactable[grid.first].getnum();
+        if (mactable.find({ grid.first.x + 1, grid.first.y, grid.first.z }) != mactable.end()) {
+            if (mactable[{grid.first.x + 1, grid.first.y, grid.first.z}].getidentity() < 2) {
+                total--;
+                if (mactable[{grid.first.x + 1, grid.first.y, grid.first.z}].getidentity() == 1) {
+                    a(tempnum, mactable[{grid.first.x + 1, grid.first.y, grid.first.z}].getnum()) = 1;
+                }
+                else {
+                    ki++;
+                }
+            }
+        }
+        if (mactable.find({ grid.first.x, grid.first.y + 1, grid.first.z }) != mactable.end()) {
+            if (mactable[{grid.first.x, grid.first.y + 1, grid.first.z}].getidentity() < 2) {
+                total--;
+                if (mactable[{grid.first.x, grid.first.y + 1, grid.first.z}].getidentity() == 1) {
+                    a(tempnum, mactable[{grid.first.x, grid.first.y + 1, grid.first.z}].getnum()) = 1;
+                }
+                else {
+                    ki++;
+                }
+            }
+        }
+        if (mactable.find({ grid.first.x, grid.first.y, grid.first.z + 1 }) != mactable.end()) {
+            if (mactable[{grid.first.x, grid.first.y, grid.first.z + 1}].getidentity() < 2) {
+                total--;
+                if (mactable[{grid.first.x, grid.first.y, grid.first.z + 1}].getidentity() == 1) {
+                    a(tempnum, mactable[{grid.first.x, grid.first.y, grid.first.z + 1}].getnum()) = 1;
+                }
+                else {
+                    ki++;
+                }
+            }
+        }
+        if (mactable.find({ grid.first.x - 1, grid.first.y, grid.first.z }) != mactable.end()) {
+            if (mactable[{grid.first.x - 1, grid.first.y, grid.first.z}].getidentity() < 2) {
+                total--;
+                if (mactable[{grid.first.x - 1, grid.first.y, grid.first.z}].getidentity() == 1) {
+                    a(tempnum, mactable[{grid.first.x - 1, grid.first.y, grid.first.z}].getnum()) = 1;
+                }
+                else {
+                    ki++;
+                }
+            }
+        }
+        if (mactable.find({ grid.first.x, grid.first.y - 1, grid.first.z }) != mactable.end()) {
+            if (mactable[{grid.first.x, grid.first.y - 1, grid.first.z}].getidentity() < 2) {
+                total--;
+                if (mactable[{grid.first.x, grid.first.y - 1, grid.first.z}].getidentity() == 1) {
+                    a(tempnum, mactable[{grid.first.x, grid.first.y - 1, grid.first.z}].getnum()) = 1;
+                }
+                else {
+                    ki++;
+                }
+            }
+        }
+        if (mactable.find({ grid.first.x, grid.first.y, grid.first.z - 1 }) != mactable.end()) {
+            if (mactable[{grid.first.x, grid.first.y, grid.first.z - 1}].getidentity() < 2) {
+                total--;
+                if (mactable[{grid.first.x, grid.first.y, grid.first.z - 1}].getidentity() == 1) {
+                    a(tempnum, mactable[{grid.first.x, grid.first.y, grid.first.z - 1}].getnum()) = 1;
+                }
+                else {
+                    ki++;
+                }
+            }
+        }
+        a(tempnum, tempnum) = total;
+        double term = dt / (rho * h);
+        double term2 = ki * patm;
+        b(tempnum) = term * divvectfield(mactable, grid.first) - term2;
+    }
+    //solve system of equations here
+}
 
+double divvectfield(unordered_map<ThreeDInt, GridCell, ThreeDIntHash>& mactable, ThreeDInt grid) {
+    double avgx = 0;
+    double avgy = 0;
+    double avgz = 0;
+    if (mactable.find({ grid.x + 1, grid.y, grid.z }) != mactable.end()) {
+        if (mactable[{grid.x + 1, grid.y, grid.z}].getidentity() < 2) {
+            avgx += mactable[{grid.x + 1, grid.y, grid.z}].getu().getx();
+        }
+    }
+    if (mactable.find({ grid.x, grid.y + 1, grid.z }) != mactable.end()) {
+        if (mactable[{grid.x, grid.y + 1, grid.z}].getidentity() < 2) {
+            avgy += mactable[{grid.x, grid.y + 1, grid.z}].getu().gety();
+        }
+    }
+    if (mactable.find({ grid.x, grid.y, grid.z + 1 }) != mactable.end()) {
+        if (mactable[{grid.x, grid.y, grid.z + 1}].getidentity() < 2) {
+            avgz += mactable[{grid.x, grid.y, grid.z + 1}].getu().getz();
+        }
+    }
+    return avgx - mactable[grid].getu().getx() + avgy - mactable[grid].getu().gety() + avgz - mactable[grid].getu().getz();
 }
 
 void applypressure(unordered_map<ThreeDInt, GridCell, ThreeDIntHash>& mactable) {
-    return;
-    /*for (auto& grid : mactable) {
-        double rho = 0;
+    for (auto& grid : mactable) {
+        double rho = 1;
+        if (mactable[grid.first].getidentity() == 2 || mactable[grid.first].getidentity() == -1) {
+            return;
+        }
         double term = dt / (rho * h);
-        Vect newu;
+        Vect newu = mactable[grid.first].getu().sub(pressuregradient(mactable, grid.first).multiply(term));
         mactable[grid.first].setu(newu);
-    }*/
+    }
 }
 
-void pressuregradient(unordered_map<ThreeDInt, GridCell, ThreeDIntHash>& mactable) {
-
+Vect pressuregradient(unordered_map<ThreeDInt, GridCell, ThreeDIntHash>& mactable, ThreeDInt grid) {
+    if (mactable[grid].getidentity() == 1) {
+        double avgx = 0;
+        double avgy = 0;
+        double avgz = 0;
+        if (mactable.find({ grid.x - 1, grid.y, grid.z }) != mactable.end()) {
+            if (mactable[{grid.x - 1, grid.y, grid.z}].getidentity() == 1) {
+                avgx += mactable[{grid.x - 1, grid.y, grid.z}].getu().getx();
+            }
+        }
+        if (mactable.find({ grid.x, grid.y - 1, grid.z }) != mactable.end()) {
+            if (mactable[{grid.x, grid.y - 1, grid.z}].getidentity() == 1) {
+                avgy += mactable[{grid.x, grid.y - 1, grid.z}].getu().gety();
+            }
+        }
+        if (mactable.find({ grid.x, grid.y, grid.z - 1 }) != mactable.end()) {
+            if (mactable[{grid.x, grid.y, grid.z - 1}].getidentity() == 1) {
+                avgz += mactable[{grid.x, grid.y, grid.z - 1}].getu().getz();
+            }
+        }
+        return Vect(mactable[grid].getp()-avgx, mactable[grid].getp() - avgy, mactable[grid].getp() - avgz);
+    }
+    return Vect(); //might also be just the pressure?
 }
 
 void extrapolatefluidvelocities(unordered_map<ThreeDInt, GridCell, ThreeDIntHash>& mactable) {

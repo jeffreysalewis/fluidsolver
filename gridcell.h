@@ -16,8 +16,11 @@ private:
 	bool istempu;
 	int identity;
 	int layer;
+	int num;
 public:
 	GridCell();
+	void setp(double pressure);
+	double getp();
 	void setu(Vect v);
 	Vect getu();
 	void settempu(Vect v);
@@ -28,6 +31,8 @@ public:
 	int getidentity();
 	void setlayer(int l);
 	int getlayer();
+	void setnum(int n);
+	int getnum();
 	string print();
 };
 #endif
