@@ -24,12 +24,12 @@ const int width = 640;
 const int height = 360;
 int img[height][width][4];
 int back[3] = { 23, 23, 23 };
-double kcfl = 6.0;
-int simbox[3] = {20, 10, 20};
+double kcfl = 4.0;
+int simbox[3] = {20, 12, 20};
 int steps = 8;
 double dt = (1.0 / 24) / steps;
 int h = 1;
-double patm = 1;
+double patm = 1.0;
 //double h = 1.0; //cell width
 
 //struct ThreeDInt
@@ -49,10 +49,10 @@ double patm = 1;
 
 int main()
 {
-    int numframes = 35 * steps;
+    int numframes = 12 * steps;
     double time = 0;
     Punto pat = Punto();
-    Punto pfrom = Punto(0, 0, 30);
+    Punto pfrom = Punto(0, 0, 23);
     Vect vup = Vect(0, 1, 0);
     Vect e3 = pat.minus(pfrom).normalize();
     Vect e1 = e3.cross(vup).normalize();
@@ -104,8 +104,8 @@ int main()
         }
     }
     unordered_map<ThreeDInt, GridCell, ThreeDIntHash> mactable;
-    mactable[{1, 2, 3}] = GridCell();
-    std::cout << mactable.at({1,2,3}).print() << std::endl;
+    //mactable[{1, 2, 3}] = GridCell();
+    //std::cout << mactable.at({1,2,3}).print() << std::endl;
     vector<vector<double>> am = {
         {1,2,3},
         {4,5,6},
@@ -698,22 +698,22 @@ void extrapolatefluidvelocities(unordered_map<ThreeDInt, GridCell, ThreeDIntHash
                     }
                 }
                 if (numx > 0) {
-                    avgx /= (double)numx;
+                    avgx = (double)numx / avgz;
                 }
                 else {
                     avgx = grid.second.getu().getx();
                 }
                 if (numy > 0) {
-                    avgy /= (double)numy;
+                    avgy = (double)numy / avgz;
                 }
                 else {
                     avgy = grid.second.getu().gety();
                 }
                 if (numz > 0) {
-                    avgz /= (double)numz;
+                    avgz = (double)numz / avgz;
                 }
                 else {
-                    avgz = grid.second.getu().getz();
+                    //avgz = grid.second.getu().getz();
                 }
                 grid.second.setu(Vect(avgx, avgy, avgz));
                 grid.second.setlayer(i);
