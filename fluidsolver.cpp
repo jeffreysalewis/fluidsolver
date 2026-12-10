@@ -13,20 +13,22 @@
 #include <sstream>
 #include <unordered_map> //hash table
 #include <Eigen/Sparse> //eigen 5.0.1
+#include <Eigen/IterativeLinearSolvers>
 //#include<thread>
 using namespace std;
 using Eigen::MatrixXd;
 using Eigen::VectorXd;
 using Eigen::SparseMatrix;
 using Eigen::BiCGSTAB;
+using Eigen::ConjugateGradient;
 
 const int width = 640;
 const int height = 360;
 int img[height][width][4];
 int back[3] = { 23, 23, 23 };
-double kcfl = 4.0;
-int simbox[3] = {20, 12, 20};
-int steps = 8;
+double kcfl = 3.0;
+int simbox[3] = {16, 12, 16};
+int steps = 9;
 double dt = (1.0 / 24) / steps;
 int h = 1;
 double patm = 1.0;
@@ -95,11 +97,11 @@ int main()
     particles.push_back(Particle(0, 1, 0));
     particles.push_back(Particle(3, 1, -1));
     particles.push_back(Particle(-2, 0, -2));
-    for (int i = 0; i < 100; i++) {
+    for (int i = 0; i < 75; i++) {
         for (int j = 0; j < 10; j++) {
-            for (int k = 0; k < 50; k++) {
-                particles.push_back(Particle(i/10.0, j/10.0, k/10.0));
-                particles.push_back(Particle(i / 10.0, j / 10.0 + 1, k / 10.0));
+            for (int k = 0; k < 35; k++) {
+                particles.push_back(Particle(i/8.0, j/8.0, k/10.0));
+                particles.push_back(Particle(i / 8.0, j / 8.0 + 1, k / 8.0));
             }
         }
     }
@@ -413,9 +415,9 @@ double getinterpolatedval(double x, double y, double z, int index, unordered_map
 void applyexternalforces(unordered_map<ThreeDInt, GridCell, ThreeDIntHash>& mactable, double time) {
     Vect gravity = Vect(0, -1 * dt, 0);
     for (auto& grid : mactable) {
-        Vect whirl = Vect(-1 * grid.first.x, -1 * grid.first.y, -1 * grid.first.z);
-        whirl = whirl.multiply(dt*0.5);
-        grid.second.setu(grid.second.getu().add(gravity));
+        Vect whirl = Vect(-1 * grid.first.x, 0, -1 * grid.first.z);
+        whirl = whirl.multiply(dt*0.3);
+        grid.second.setu(grid.second.getu().add(gravity).add(whirl));
     }
 }
 
@@ -569,15 +571,22 @@ void calcpressure(unordered_map<ThreeDInt, GridCell, ThreeDIntHash>& mactable) {
             }
         }
         a.insert(tempnum, tempnum) = total;
-        double term = dt / (rho * h);
+        double term = rho*h/dt;
         double term2 = ki * patm;
         b(tempnum) = term * divvectfield(mactable, grid.first) - term2;
     }
     //solve system of equations here
-    BiCGSTAB<SparseMatrix<double> > solver;
-    solver.compute(a);
-    p = solver.solve(b);
-    p = solver.solve(b);
+    ConjugateGradient<SparseMatrix<double>> cg;
+    //BiCGSTAB<SparseMatrix<double> > solver;
+    //solver.compute(a);
+    //p = solver.solve(b);
+    //p = solver.solve(b);
+    cg.compute(a);
+    p = cg.solve(b);
+    //std::cout << "#iterations:     " << cg.iterations() << std::endl;
+    //std::cout << "estimated error: " << cg.error() << std::endl;
+    // update b, and solve again
+    p = cg.solve(b);
     for (auto& grid : mactable) {
         mactable[grid.first].setp(p(mactable[grid.first].getnum()));
     }
@@ -624,17 +633,26 @@ Vect pressuregradient(unordered_map<ThreeDInt, GridCell, ThreeDIntHash>& mactabl
         double avgz = 0;
         if (mactable.find({ grid.x - 1, grid.y, grid.z }) != mactable.end()) {
             if (mactable[{grid.x - 1, grid.y, grid.z}].getidentity() == 1) {
-                avgx += mactable[{grid.x - 1, grid.y, grid.z}].getu().getx();
+                avgx += mactable[{grid.x - 1, grid.y, grid.z}].getp();
+            }
+            else if (mactable[{grid.x - 1, grid.y, grid.z}].getidentity() == 0) {
+                avgx += 1;
             }
         }
         if (mactable.find({ grid.x, grid.y - 1, grid.z }) != mactable.end()) {
             if (mactable[{grid.x, grid.y - 1, grid.z}].getidentity() == 1) {
-                avgy += mactable[{grid.x, grid.y - 1, grid.z}].getu().gety();
+                avgy += mactable[{grid.x, grid.y - 1, grid.z}].getp();
+            }
+            else if (mactable[{grid.x, grid.y - 1, grid.z}].getidentity() == 0) {
+                avgy += 1;
             }
         }
         if (mactable.find({ grid.x, grid.y, grid.z - 1 }) != mactable.end()) {
             if (mactable[{grid.x, grid.y, grid.z - 1}].getidentity() == 1) {
-                avgz += mactable[{grid.x, grid.y, grid.z - 1}].getu().getz();
+                avgz += mactable[{grid.x, grid.y, grid.z - 1}].getp();
+            }
+            else if (mactable[{grid.x, grid.y, grid.z - 1}].getidentity() == 1) {
+                avgz += 1;
             }
         }
         return Vect(mactable[grid].getp()-avgx, mactable[grid].getp() - avgy, mactable[grid].getp() - avgz);
