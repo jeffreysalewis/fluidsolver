@@ -27,7 +27,7 @@ const int height = 360;
 int img[height][width][4];
 int back[3] = { 23, 23, 23 };
 double kcfl = 3.0;
-int simbox[3] = {16, 12, 16};
+int simbox[3] = {17, 17, 17};
 int steps = 9;
 double dt = (1.0 / 24) / steps;
 int h = 1;
@@ -51,10 +51,10 @@ double patm = 1.0;
 
 int main()
 {
-    int numframes = 12 * steps;
+    int numframes = 45 * steps;
     double time = 0;
     Punto pat = Punto();
-    Punto pfrom = Punto(0, 0, 23);
+    Punto pfrom = Punto(0, 0, 22);
     Vect vup = Vect(0, 1, 0);
     Vect e3 = pat.minus(pfrom).normalize();
     Vect e1 = e3.cross(vup).normalize();
@@ -189,7 +189,7 @@ int main()
             else {
                 framenum = "" + to_string(frame);
             }
-            string filename = "fluidsolve_12_10_26_" + framenum + ".ppm";
+            string filename = "fluidsolve_12_11_26_" + framenum + ".ppm";
             ofstream Render(filename);
             Render << "P3\n";
             Render << width << " " << height << "\n";
@@ -413,10 +413,10 @@ double getinterpolatedval(double x, double y, double z, int index, unordered_map
 }
 
 void applyexternalforces(unordered_map<ThreeDInt, GridCell, ThreeDIntHash>& mactable, double time) {
-    Vect gravity = Vect(0, -1 * dt, 0);
+    Vect gravity = Vect(0, -18 * dt, 0);
     for (auto& grid : mactable) {
         Vect whirl = Vect(-1 * grid.first.x, 0, -1 * grid.first.z);
-        whirl = whirl.multiply(dt*0.3);
+        whirl = whirl.multiply(dt*0.5);
         grid.second.setu(grid.second.getu().add(gravity).add(whirl));
     }
 }
@@ -432,7 +432,8 @@ void applyviscosity(unordered_map<ThreeDInt, GridCell, ThreeDIntHash>& mactable)
         mactable[grid.first].settempu(lapacian.multiply(kineviscosity).multiply(dt));
     }
     for (auto& grid : mactable) {
-        mactable[grid.first].setu(mactable[grid.first].getu().add(mactable[grid.first].getu()));
+        mactable[grid.first].setu(mactable[grid.first].gettempu().add(mactable[grid.first].getu()));
+        //mactable[grid.first].setu(mactable[grid.first].getu().add(mactable[grid.first].getu()));
     }
 }
 
